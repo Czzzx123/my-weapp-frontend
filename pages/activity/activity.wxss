@@ -4,80 +4,332 @@ page {
 
 /* 复用 app.wxss .container / .card */
 
-/* ===== 建设中提示 ===== */
-.dev-tip {
+/* ===== 英雄卡 =====
+   品牌蓝渐变，和「我的」页头部同一套语言 —— 两个 tabBar 页有共同的
+   视觉锚点，家长切换时不会觉得进了两个应用。 */
+.hero {
+    background: var(--wl-brand-gradient);
+    border-radius: var(--wl-r-m);
+    padding: var(--wl-sp-4) var(--wl-sp-3);
+    margin-bottom: var(--wl-sp-4);
+    color: #ffffff;
+    box-shadow: var(--wl-shadow-float);
+}
+
+.hero-hover {
+    opacity: 0.94;
+}
+
+.hero-top {
     display: flex;
     align-items: center;
-    padding: 12rpx var(--wl-sp-2);
+    justify-content: space-between;
     margin-bottom: var(--wl-sp-3);
-    background: var(--wl-accent-bg);
+}
+
+.hero-eyebrow {
+    font-size: var(--wl-fs-cap);
+    color: rgba(255, 255, 255, 0.82);
+}
+
+/* 「今天 / 明天 / 正在上课」标签 */
+.hero-day {
+    font-size: var(--wl-fs-mini);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: var(--wl-r-pill);
+    padding: 4rpx 16rpx;
+}
+
+/* 今天要上课，加重一点。橙色在这张卡上够醒目，
+   又不像红色那样读成「出错了」。 */
+.hero-day-today {
+    background: var(--wl-accent);
+}
+
+.hero-time {
+    font-size: 44rpx;
+    font-weight: 500;
+    letter-spacing: 1rpx;
+    line-height: 1.2;
+    margin-bottom: var(--wl-sp-1);
+}
+
+.hero-meta {
+    font-size: var(--wl-fs-cap);
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.5;
+}
+
+.hero-divider {
+    height: 1rpx;
+    background: rgba(255, 255, 255, 0.22);
+    margin: var(--wl-sp-3) 0;
+}
+
+.hero-stats {
+    display: flex;
+    align-items: center;
+}
+
+.hero-stat {
+    margin-right: var(--wl-sp-6);
+}
+
+.hero-stat-right {
+    margin-right: 0;
+    margin-left: auto;
+}
+
+.hero-stat-label {
+    display: block;
+    font-size: var(--wl-fs-mini);
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 4rpx;
+}
+
+.hero-stat-value {
+    font-size: var(--wl-fs-h1);
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+/* 课时用完：变白加粗而不是变红 —— 红色在蓝底上发紫，且「没课时」
+   是需要续费，不是系统故障 */
+.hero-stat-empty {
+    color: #FFE0C2;
+}
+
+.hero-stat-more {
+    font-size: var(--wl-fs-cap);
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-warn {
+    margin-top: var(--wl-sp-2);
+    padding: 10rpx var(--wl-sp-2);
+    background: rgba(255, 255, 255, 0.18);
     border-radius: var(--wl-r-s);
+    font-size: var(--wl-fs-mini);
+    color: #ffffff;
+}
+
+/* 加载骨架：尺寸照着成品排，数据到了不会跳 */
+.hero-skeleton {
+    background: var(--wl-divider);
+    box-shadow: none;
+}
+
+.sk-line {
+    background: rgba(154, 163, 175, 0.18);
+    border-radius: var(--wl-r-s);
+    margin-bottom: var(--wl-sp-3);
+}
+
+.sk-line-sm { width: 160rpx; height: 24rpx; }
+.sk-line-lg { width: 420rpx; height: 44rpx; }
+.sk-line-md { width: 520rpx; height: 24rpx; margin-bottom: 0; }
+
+/* ===== 空白 / 错误 / 未登录 =====
+   三种情况共用一套样式，靠文案和按钮区分。
+   不共用的话会出现三份几乎一样、只有一两行不同的 CSS。 */
+.hero-empty {
+    background: var(--wl-surface);
+    box-shadow: var(--wl-shadow-card);
+    text-align: center;
+    padding: var(--wl-sp-6) var(--wl-sp-3);
+}
+
+.empty-title {
+    font-size: var(--wl-fs-sub);
+    color: var(--wl-text-1);
+    margin-bottom: var(--wl-sp-1);
+}
+
+.empty-desc {
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-3);
+    line-height: 1.5;
+}
+
+.empty-btn {
+    display: inline-block;
+    margin-top: var(--wl-sp-3);
+    padding: 12rpx 40rpx;
+    border-radius: var(--wl-r-pill);
+    border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-cap);
     color: var(--wl-text-2);
 }
 
-.dev-dot {
-    width: 12rpx;
-    height: 12rpx;
-    border-radius: 50%;
-    background: var(--wl-accent);
-    margin-right: var(--wl-sp-1);
+.empty-btn-primary {
+    background: var(--wl-brand);
+    border-color: var(--wl-brand);
+    color: #ffffff;
+}
+
+/* 按钮的按压反馈。app.wxss 只有 .tapable:active（伪类），
+   小程序里给 view 加 hover-class 才是唯一可靠的按压反馈，
+   所以这里单独定义。 */
+.tapable-hover {
+    opacity: 0.82;
+}
+
+/* ===== 区块标题（复用首页的视觉） ===== */
+.section-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--wl-sp-2);
+}
+
+.section-bar {
+    width: 6rpx;
+    height: 28rpx;
+    border-radius: 3rpx;
+    background: var(--wl-brand-gradient);
+    margin-right: var(--wl-sp-2);
+}
+
+.section-title {
+    font-size: var(--wl-fs-h2);
+    font-weight: 500;
+    color: var(--wl-text-1);
+}
+
+.section-sub {
+    margin-left: auto;
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-3);
+}
+
+/* ===== 本周排课 ===== */
+.week-card {
+    padding: var(--wl-sp-1) var(--wl-sp-3);
+    margin-bottom: var(--wl-sp-4);
+}
+
+.week-item {
+    display: flex;
+    align-items: center;
+    padding: var(--wl-sp-3) 0;
+    border-bottom: 1rpx solid var(--wl-divider);
+}
+
+/* 最后一条不要分隔线，否则卡片底部会多出一根贴边的线 */
+.week-item:last-child {
+    border-bottom: none;
+}
+
+/* 停课降低不透明度：这条今天不会发生，视觉上退后是对的。
+   **但「进行中」不能用这个类** —— 它是当下最要紧的信息，
+   淡下去等于把最该看的藏了。进行中用左侧橙色条突出。 */
+.week-item-off {
+    opacity: 0.55;
+}
+
+/* 正在上课：左侧一条橙色竖条 + 标题加重。
+   用内阴影而不是 border-left，因为它不会改变盒模型宽度，
+   同一列里其它行的文字不会被推得参差不齐。 */
+.week-item-now {
+    box-shadow: inset 6rpx 0 0 var(--wl-accent);
+    padding-left: var(--wl-sp-2);
+    margin-left: calc(-1 * var(--wl-sp-2));
+}
+
+.week-item-now .week-name {
+    color: var(--wl-brand);
+    font-weight: 500;
+}
+
+.week-day {
+    width: 120rpx;
     flex-shrink: 0;
 }
 
-/* ===== 功能网格 ===== */
-.grid-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    padding: var(--wl-sp-4) var(--wl-sp-2) var(--wl-sp-2);
+.week-day-text {
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
 }
 
-/* 每个网格项：4列布局 */
-.grid-item {
+.week-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.week-name {
+    font-size: var(--wl-fs-sub);
+    color: var(--wl-text-1);
+    /* 班级名可能很长（「无人机编程进阶C班」），
+       一行放不下就省略，不要换行把行高撑乱 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.week-meta {
+    font-size: var(--wl-fs-mini);
+    color: var(--wl-text-3);
+    margin-top: 2rpx;
+}
+
+.week-tag {
+    flex-shrink: 0;
+    margin-left: var(--wl-sp-2);
+    font-size: var(--wl-fs-mini);
+    padding: 2rpx 12rpx;
+    border-radius: var(--wl-r-pill);
+}
+
+.week-tag-off {
+    background: var(--wl-divider);
+    color: var(--wl-text-3);
+}
+
+.week-tag-now {
+    background: var(--wl-accent-bg);
+    color: var(--wl-accent);
+}
+
+/* ===== 4 个功能入口 =====
+   4 列一行刚好放下，不需要滚动也不需要换行。
+   每格比原来的 25% 更宽（content-box 里仍是 25%，但外层没有 card 的
+   内层 padding 挤），点击区也更高。 */
+.entry-grid {
+    display: flex;
+    margin-bottom: var(--wl-sp-4);
+}
+
+.entry-item {
     width: 25%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: 160rpx;
-    margin-bottom: var(--wl-sp-4);
+    padding: var(--wl-sp-3) var(--wl-sp-1);
     box-sizing: border-box;
 }
 
-.tapable-hover {
-    opacity: 0.86;
-    transform: scale(0.98);
+.entry-hover {
+    opacity: 0.72;
 }
 
-/* 图标容器：96rpx 圆底 + 48rpx t-icon */
-.icon-wrap {
+/* 44rpx 图标 + 88rpx 圆角方块底。
+   用圆角方块而不是正圆：和「我的」页头部的头像、首页的卡片
+   保持同一套几何语言。 */
+.entry-icon {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 96rpx;
-    height: 96rpx;
-    border-radius: 50%;
+    width: 88rpx;
+    height: 88rpx;
+    border-radius: var(--wl-r-m);
     margin-bottom: var(--wl-sp-2);
 }
 
-/* 建设中圆点（视觉预告，不铺文字角标） */
-.dot {
+.entry-badge {
     position: absolute;
-    top: 4rpx;
-    right: 4rpx;
-    width: 14rpx;
-    height: 14rpx;
-    border-radius: 50%;
-    background: var(--wl-accent);
-    border: 3rpx solid var(--wl-surface);
-    box-sizing: border-box;
-}
-
-/* 红点徽标（预留，红色仅留给未读/错误） */
-.badge {
-    position: absolute;
-    top: -4rpx;
-    right: -4rpx;
+    top: -6rpx;
+    right: -6rpx;
     min-width: 32rpx;
     height: 32rpx;
     padding: 0 8rpx;
@@ -90,27 +342,15 @@ page {
     box-sizing: border-box;
 }
 
-/* 功能名称 */
-.menu-label {
+.entry-name {
     font-size: var(--wl-fs-cap);
     color: var(--wl-text-1);
     white-space: nowrap;
+    margin-bottom: 2rpx;
 }
 
-/* 建设中项略降不透明度 */
-.grid-item-disabled {
-    opacity: 0.9;
-}
-
-/* 第 8 格占位：纯展示 */
-.grid-item-placeholder {
-    opacity: 0.55;
-}
-
-.icon-wrap-placeholder {
-    background: var(--wl-divider);
-}
-
-.menu-label-muted {
+.entry-desc {
+    font-size: var(--wl-fs-mini);
     color: var(--wl-text-3);
+    white-space: nowrap;
 }
