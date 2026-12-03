@@ -24,6 +24,36 @@ var MOCK_DAILY = [
     { id: 3, date: '10月14日', course: '机器人搭建', theme: 'purple', title: '自动避障小车搭建成功', content: '机器人搭建课堂，同学们学习了齿轮传动原理，成功搭建了可以自动避障的小车。' }
 ]
 
+// 课程封面缺失时的兜底配色
+//
+// 这三处（首页、课程列表、课程详情）必须算出同一个颜色，否则
+// 从首页点进详情时封面会变一个色，看起来像点错了。
+// 规则：按**课程名**哈希，不按 id —— id 有跳跃（现有 6 门课是
+// 2/3/10/11/12/13），取模后 6 门只用 3 种颜色且有两对撞色。
+var COVER_TONES = ['tone-blue', 'tone-mint', 'tone-purple', 'tone-amber']
+
+// FNV-1a。`>>> 0` 转 32 位无符号数，否则负数取模会得到负下标，
+// CSS 类名变成 undefined，封面直接透明。
+// 用 FNV-1a 而不是 djb2：后者对这几个中文课名只能分出 3 种颜色。
+// 详见 pages/courses/courses.js 里 hashOf 的注释。
+function hashOf(text) {
+    var s = String(text || '')
+    var h = 2166136261
+    for (var i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i)
+        h = Math.imul(h, 16777619) >>> 0
+    }
+    return h >>> 0
+}
+
+function toneOf(name) {
+    var s = String(name || '').trim()
+    // 空名字直接给第一色，不走哈希（哈希初值 5381 % 4 == 1，
+    // 会把「没有名字」巧合地映射成一个具体颜色）
+    if (!s) return COVER_TONES[0]
+    return COVER_TONES[hashOf(s) % COVER_TONES.length]
+}
+
 Page({
     data: {
         // mock banner：渐变卡片式，不依赖低清图片；后端就绪后返回 img 字段自动切换为图片 Banner
@@ -67,12 +97,20 @@ Page({
         //   先用自己的弹层说清价值，再调授权框，这是合规且有效的做法。
         subscribeVisible: false,
         // 模板 id 缓存：弹层点了才用，不用每次进页面都请求
-        _tmplIds: []
+        _tmplIds: [],
+
+        // 课程横滑区（2026-12-01 加）
+        //
+        // 空数组起步、失败不兜底：这是营销内容，
+        // 拿不到就整块不渲染（WXML 用 courses.length 判断），
+        // 不能因为一个可选的展示位在首页弹错误提示。
+        courses: []
     },
 
     onLoad() {
         this.initNotice()
         this.fetchBanner()
+        this.fetchCourses()
         this.fetchDaily(true)
         this.initSubscribe()
     },
@@ -98,6 +136,7 @@ Page({
         // 每次下拉都报一遍会让分母虚高。所以第二个参数传 false。
         Promise.all([
             this.fetchBanner(),
+            this.fetchCourses(),
             this.fetchDaily(false)
         ]).then(function () {
             wx.stopPullDownRefresh()
@@ -248,6 +287,82 @@ Page({
             try { o.disconnect() } catch (e) { }
         })
         this._exposeObservers = []
+    },
+
+    // ============================================================
+    // 课程横滑区
+    // ============================================================
+    //
+    // 只取前几门课做「橱窗」，不放全部 —— 首页的作用是让人知道「这里有什么」，
+    // 想看全部自然点右边的「全部课程 ›」。
+    //
+    // **窗口大小固定 6**，和后端列表默认返回条数无关：
+    // 后端一次给全部（课程是有限集合），这里截断是为了控制首屏渲染量。
+    // 截断放在前端而不是给后端加 ?limit=，因为课程总数本来就只有十几门，
+    // 多传几 KB 远比多一个参数、多一种空值情况划算。
+    COURSE_SHOWCASE: 6,
+
+    fetchCourses() {
+        var that = this
+        // 窗口大小在回调外取出来。
+        //
+        // 这不是修 bug，是把隐含依赖显式化：`.then` 的回调是普通 function，
+        // 里面的 `this` 不是页面实例，`this.COURSE_SHOWCASE` 会是 undefined。
+        // 而 `list.slice(0, undefined)` 恰好返回**整个数组**
+        // （undefined 在这里被当成「不限制」），所以行为上碰巧是对的 ——
+        // 但那是巧合，不是设计。哪天 COURSE_SHOWCASE 改成从别处读、
+        // 或者 slice 换成 for 循环截断，就会突然出问题。
+        var limit = this.COURSE_SHOWCASE || 6
+        return request({ url: api.courses, showLoading: false, showError: false })
+            .then(function (res) {
+                var list = (res && res.courses) || []
+                // 接口通了但没有课：不渲染这一块，也不要显示「暂无课程」——
+                // 首页不是课程页，没必要为一个可选区块占一行字。
+                if (!list.length) {
+                    that.setData({ courses: [] })
+                    return
+                }
+                that.setData({ courses: that.decorateCourses(list.slice(0, limit)) })
+            })
+            .catch(function (err) {
+                // 营销位失败必须静默。首页顶部弹一句「课程加载失败」，
+                // 会让家长以为整个小程序坏了 —— 而实际上轮播、公告、
+                // 上课日常全都正常。
+                console.log('[首页] 课程接口不可用，隐藏课程区块:', err && err.type)
+                that.setData({ courses: [] })
+            })
+    },
+
+    // 给课程卡补上「没封面时」要用的派生字段
+    //
+    // 与 pages/courses/courses.js 里的 decorate 是同一套规则，
+    // 但两处各自实现而不是抽公共模块：这里只有 6 条、只需两个字段，
+    // 为它建一个 utils 文件、再在三个地方 require，反而更难读。
+    // 真要改配色规则时，三处一起改即可（各 15 行）。
+    //
+    // **配色按课程名哈希，不按 id。** 详情页也这么算，
+    // 三处必须给出同一个颜色，否则从首页点进详情封面会变个色。
+    decorateCourses(list) {
+        return (list || []).map(function (c) {
+            c.tone = toneOf(c.name)
+            var s = String(c.name || '').trim()
+            c.initial = s ? s.slice(0, 1) : '?'
+            return c
+        })
+    },
+
+    // 点课程卡 → 详情
+    gotoCourse(e) {
+        var id = e.currentTarget.dataset.id
+        if (!id) return
+        track('feedback_action', { type: 'course_open', page_id: 'index' })
+        wx.navigateTo({ url: '/pages/courses/detail?id=' + id })
+    },
+
+    // 点「全部课程 ›」→ 列表页
+    gotoCourses() {
+        track('feedback_action', { type: 'courses_all', page_id: 'index' })
+        wx.navigateTo({ url: '/pages/courses/courses' })
     },
 
     // 公告：当日已关闭则不再显示

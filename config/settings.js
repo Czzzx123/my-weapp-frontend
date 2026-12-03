@@ -34,6 +34,9 @@ module.exports = {
     notice: rootUrl + '/notice/',
     // 首页「上课日常」：课程/活动的公开宣传内容，匿名可读
     learning: rootUrl + '/learning/',
+    // 课程展示：列表只返回「已上架」，详情带大纲；匿名可读
+    // 详情用法：api.courses + '<id>/'
+    courses: rootUrl + '/courses/',
 
     // 登录（阶段 1 已完成）
     send_sms: rootUrl + '/user/send_sms/',

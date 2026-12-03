@@ -466,3 +466,137 @@ page {
     font-size: var(--wl-fs-sub);
     padding: var(--wl-sp-2) var(--wl-sp-4);
 }
+
+/* ============ 课程横滑区（2026-12-01 加） ============ */
+
+/* 整块上边距压到 0：轮播下面本来就靠着公告卡，
+   这里再加 margin-top 会让「轮播 → 课程 → 公告」三段间距不一致。 */
+.course-section {
+    margin-bottom: var(--wl-sp-3);
+}
+
+/* 负 margin 把滚动区拉通到屏幕边缘，让卡片能贴边滑出去 ——
+   这是横滑列表看起来「还有内容」的关键线索。
+   不这么做的话，最后一张卡右边会留一条白，像是已经到底了。
+   父容器 .page 有 padding，所以要用负值抵消。 */
+.course-scroll {
+    width: auto;
+    margin: 0 calc(-1 * var(--wl-sp-3));
+    padding: 0 var(--wl-sp-3);
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.course-item {
+    display: inline-flex;
+    flex-direction: column;
+    width: 280rpx;
+    margin-right: var(--wl-sp-2);
+    vertical-align: top;
+    /* inline 元素之间有空隙（换行符会被渲染成一个空格），
+       会把卡片挤开导致滑不到最后一张。font-size: 0 是最省事的修法，
+       但那样卡片内的文字也要显式给字号 —— 这里的文字都已显式指定，
+       所以安全。 */
+    font-size: 0;
+    /* 卡片自身有圆角和阴影，需要 overflow 裁掉封面的直角 */
+    border-radius: var(--wl-r-m);
+    overflow: hidden;
+    background-color: var(--wl-surface);
+    box-shadow: var(--wl-shadow-card);
+}
+
+/* 最后一张不要右边距，否则滑到底会多出一段空白 */
+.course-item:last-child {
+    margin-right: 0;
+}
+
+.course-cover {
+    width: 100%;
+    height: 158rpx;
+    background-color: var(--wl-divider);
+    flex: 0 0 auto;
+}
+
+.course-cover-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.course-cover-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tone-blue {
+    background: linear-gradient(135deg, #6BA1FF 0%, #2F6BED 100%);
+}
+
+.tone-mint {
+    background: linear-gradient(135deg, #6FD9AE 0%, #2BB673 100%);
+}
+
+.tone-purple {
+    background: linear-gradient(135deg, #A88BFF 0%, #7B61FF 100%);
+}
+
+.tone-amber {
+    background: linear-gradient(135deg, #FFC07D 0%, #FF9A4D 100%);
+}
+
+.course-initial {
+    font-size: 56rpx;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 2rpx;
+    line-height: 1;
+}
+
+.course-name {
+    padding: var(--wl-sp-2) var(--wl-sp-2) 0;
+    font-size: var(--wl-fs-body);
+    font-weight: 600;
+    color: var(--wl-text-1);
+    line-height: 1.35;
+    /* 横滑卡宽度只有 280rpx，长课名必须截断，否则会把卡片撑高
+       导致同一排卡片高低不齐。
+       nowrap 虽然从父级继承了，但这里显式写一遍：
+       这条规则是这个元素能正常显示的前提，不该依赖继承。 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.course-summary {
+    padding: 6rpx var(--wl-sp-2) 0;
+    font-size: var(--wl-fs-mini);
+    color: var(--wl-text-3);
+    line-height: 1.5;
+    /* **必须显式写 white-space: normal。**
+       父级 .course-scroll 为了横滑设了 nowrap，这个属性会被子元素继承；
+       不覆盖的话简介会被压成一行并被 ellipsis 截断，
+       -webkit-line-clamp: 2 完全不生效 —— 看起来像「简介只写了一行」。 */
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    /* 固定高度：简介有的 1 行有的 2 行，不定高会让同一排卡片底边参差 */
+    height: 72rpx;
+}
+
+.course-meta {
+    padding: var(--wl-sp-1) var(--wl-sp-2) var(--wl-sp-2);
+    font-size: var(--wl-fs-mini);
+    color: var(--wl-brand);
+    line-height: 1.4;
+}
+
+/* 横滑区的按压反馈。和列表页共用同一个类名，
+   避免每个页面各写一份 opacity */
+.tapable-hover {
+    opacity: 0.82;
+}

@@ -1,0 +1,129 @@
+<!--课程详情：公开内容，不需要登录-->
+<view class="page">
+
+    <!-- 加载中 -->
+    <block wx:if="{{state === 'loading'}}">
+        <view class="sk-cover"></view>
+        <view class="sk-body">
+            <view class="sk-line sk-line-title"></view>
+            <view class="sk-line"></view>
+            <view class="sk-line sk-line-short"></view>
+        </view>
+    </block>
+
+    <!-- 加载失败 -->
+    <view wx:elif="{{state === 'error'}}" class="state card">
+        <t-icon name="wifi-off" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">课程加载失败</text>
+        <text class="state-sub">检查一下网络，再试一次</text>
+        <view class="state-btn tapable" bindtap="onRetry" hover-class="tapable-hover">重试</view>
+    </view>
+
+    <!-- 课程不存在 / 已删除 / 草稿 -->
+    <view wx:elif="{{state === 'notfound'}}" class="state card">
+        <t-icon name="book" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">课程不存在或已下架</text>
+        <text class="state-sub">可能链接已经失效了</text>
+        <view class="state-btn tapable" bindtap="goBack" hover-class="tapable-hover">看看其他课程</view>
+    </view>
+
+    <!-- 正文 -->
+    <block wx:else>
+        <!-- 已下架提示条
+             常驻在内容最上方，滚不走（用普通块而不是 fixed）：
+             家长可能从旧链接进来，一进来就要知道「这门课现在不开」。
+             如果做成 fixed 顶部浮层，滚动时会盖住内容，而且和
+             课程封面抢注意力。 -->
+        <view wx:if="{{isOffline}}" class="offline-bar">
+            <t-icon name="info-circle" size="28rpx" color="#F5A454" />
+            <text>该课程已下架，暂不开放报名</text>
+        </view>
+
+        <!-- 封面 -->
+        <view class="cover">
+            <image wx:if="{{course.cover}}"
+                   class="cover-img"
+                   src="{{course.cover}}"
+                   mode="aspectFill" />
+            <view wx:else class="cover-fallback {{course.tone}}">
+                <text class="cover-initial">{{course.initial}}</text>
+            </view>
+        </view>
+
+        <!-- 标题区 -->
+        <view class="header card">
+            <view class="header-top">
+                <text class="name">{{course.name}}</text>
+                <text wx:if="{{course.category}}" class="chip chip-brand">{{course.category}}</text>
+            </view>
+            <text wx:if="{{course.summary}}" class="summary">{{course.summary}}</text>
+
+            <!-- 关键信息条：适龄 / 课时 / 单次时长
+                 每一项都可能为空，所以逐项判断，而不是整块判断 ——
+                 只要有一项有值，这一条就该出现。 -->
+            <view wx:if="{{course.age_label || course.lessons || course.duration_label}}"
+                  class="facts">
+                <view wx:if="{{course.age_label}}" class="fact">
+                    <text class="fact-value">{{course.age_label}}</text>
+                    <text class="fact-label">适龄</text>
+                </view>
+                <view wx:if="{{course.lessons}}" class="fact">
+                    <text class="fact-value">{{course.lessons}}</text>
+                    <text class="fact-label">课时</text>
+                </view>
+                <view wx:if="{{course.duration_label}}" class="fact">
+                    <text class="fact-value">{{course.duration_label}}</text>
+                    <text class="fact-label">单次时长</text>
+                </view>
+            </view>
+
+            <!-- 价格：留空则整块不渲染 -->
+            <view wx:if="{{course.price_label}}" class="price-row">
+                <text class="price">{{course.price_label}}</text>
+                <text class="price-note">具体费用以老师确认为准</text>
+            </view>
+        </view>
+
+        <!-- 课程介绍
+             按段落渲染（后端文本里的空行 = 分段）。
+             WXML 一次渲染多段比用 CSS 的 white-space:pre-line 可靠：
+             后者在部分基础库版本上会把整段折叠成一行。 -->
+        <view wx:if="{{paragraphs.length}}" class="section card">
+            <view class="section-head">
+                <view class="section-bar"></view>
+                <text class="section-title">课程介绍</text>
+            </view>
+            <view class="para" wx:for="{{paragraphs}}" wx:key="*this">{{item}}</view>
+        </view>
+
+        <!-- 课程大纲 -->
+        <view wx:if="{{course.chapters.length}}" class="section card">
+            <view class="section-head">
+                <view class="section-bar"></view>
+                <text class="section-title">课程大纲</text>
+                <text class="section-count">{{course.chapters.length}} 节</text>
+            </view>
+
+            <view class="chapter" wx:for="{{course.chapters}}" wx:key="id">
+                <!-- 序号：用 01 / 02 而不是 1 / 2。
+                     两位数对齐，超过 9 节时不会出现「9」和「10」
+                     宽度不同导致的缩进抖动。 -->
+                <view class="chapter-no">{{index + 1 < 10 ? '0' : ''}}{{index + 1}}</view>
+                <view class="chapter-body">
+                    <text class="chapter-title">{{item.title}}</text>
+                    <text wx:if="{{item.content}}" class="chapter-content">{{item.content}}</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 底部提示 + 安全间距
+             按 2026-12-01 的决定：这里不放任何按钮。
+             只留一句引导，告诉家长下一步可以做什么、通过什么方式做 ——
+             不承诺小程序内做不到的事。 -->
+        <view class="foot-tip">
+            <text>想了解开班时间与报名，可以联系老师</text>
+        </view>
+    </block>
+
+    <view class="safe-bottom"></view>
+</view>

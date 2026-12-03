@@ -26,6 +26,65 @@
         </swiper-item>
     </swiper>
 
+    <!-- 课程横滑区（2026-12-01 加）
+         放在轮播和公告之间：轮播是「最想让你看的一张」，课程是
+         「我们有什么」，公告是「今天要知道的一件事」，顺序按重要性递减。
+
+         整块用 courses.length 控制：接口失败或后台一门课都没上架时，
+         这一块完全不出现 —— 首页不该为一个可选的营销位显示空状态或报错。 -->
+    <view wx:if="{{courses.length}}" class="course-section">
+        <view class="section-header">
+            <view class="section-left">
+                <view class="section-bar"></view>
+                <text class="section-title">课程</text>
+            </view>
+            <view class="section-more tapable" bindtap="gotoCourses" hover-class="tapable-hover">
+                <text>全部课程</text>
+                <t-icon name="chevron-right" size="24rpx" color="#9AA3AF" />
+            </view>
+        </view>
+
+        <!-- 横滑：scroll-view 而不是 swiper。
+             用 swiper 的话只有「一屏几张」这一个节奏，家长想看第 4 张
+             必须整屏划过去；scroll-view 能自由停在任何位置，
+             手指划多快滚多远，更像货架。
+
+             **不开 enable-flex。** 开了之后 scroll-view 内部会变成
+             flex 容器，和这里依赖的 white-space: nowrap + inline-flex
+             是两套排版模型，同时用会出现「卡片换行」或「滑不动」。
+             经典写法最稳：外层 nowrap，子项 inline-flex。 -->
+        <scroll-view class="course-scroll"
+                     scroll-x
+                     show-scrollbar="{{false}}">
+            <view class="course-item tapable"
+                  wx:for="{{courses}}"
+                  wx:key="id"
+                  data-id="{{item.id}}"
+                  bindtap="gotoCourse"
+                  hover-class="tapable-hover">
+                <!-- 封面 / 渐变兜底 -->
+                <view class="course-cover">
+                    <image wx:if="{{item.cover}}"
+                           class="course-cover-img"
+                           src="{{item.cover}}"
+                           mode="aspectFill"
+                           lazy-load="{{true}}" />
+                    <view wx:else class="course-cover-fallback {{item.tone}}">
+                        <text class="course-initial">{{item.initial}}</text>
+                    </view>
+                </view>
+
+                <text class="course-name">{{item.name}}</text>
+                <!-- 简介两行截断；后台没填就整行不出 -->
+                <text wx:if="{{item.summary}}" class="course-summary">{{item.summary}}</text>
+                <!-- 适龄是最有用的筛选信息，课时数在首页太细了，不放 -->
+                <view wx:if="{{item.age_label}}" class="course-meta">
+                    <text>{{item.age_label}}</text>
+                </view>
+            </view>
+        </scroll-view>
+    </view>
+
     <!-- 公告通知卡（可关闭，当日关闭后不再弹出） -->
     <view wx:if="{{noticeVisible}}" class="notice-card card">
         <t-icon name="sound" size="36rpx" color="#2F6BED" />

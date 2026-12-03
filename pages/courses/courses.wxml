@@ -1,0 +1,104 @@
+<!--课程列表：公开内容，不需要登录-->
+<view class="page">
+
+    <!-- 页头：一句话说清这里是什么 -->
+    <view class="head">
+        <text class="head-title">课程</text>
+        <text class="head-sub">科技类课程，按孩子年龄和基础选</text>
+    </view>
+
+    <!-- 加载中：骨架卡
+         为什么用骨架而不是一句「加载中」：列表页的形状是可预期的
+         （图 + 标题 + 两行字），先把形状画出来，数据到了只是填进去，
+         不会整块跳一下。 -->
+    <block wx:if="{{state === 'loading'}}">
+        <view class="skeleton card" wx:for="{{[1,2,3]}}" wx:key="*this">
+            <view class="sk-cover"></view>
+            <view class="sk-line sk-line-title"></view>
+            <view class="sk-line"></view>
+            <view class="sk-line sk-line-short"></view>
+        </view>
+    </block>
+
+    <!-- 加载失败 -->
+    <view wx:elif="{{state === 'error'}}" class="state card">
+        <t-icon name="wifi-off" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">课程加载失败</text>
+        <text class="state-sub">检查一下网络，再试一次</text>
+        <view class="state-btn tapable" bindtap="onRetry" hover-class="tapable-hover">重试</view>
+    </view>
+
+    <!-- 后台还没上架任何课程 -->
+    <view wx:elif="{{state === 'empty'}}" class="state card">
+        <t-icon name="book" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">课程正在整理中</text>
+        <text class="state-sub">稍后再来看看</text>
+    </view>
+
+    <!-- 列表 -->
+    <block wx:else>
+        <view class="course-card card tapable"
+              wx:for="{{courses}}"
+              wx:key="id"
+              data-id="{{item.id}}"
+              bindtap="gotoDetail"
+              hover-class="tapable-hover">
+
+            <!-- 封面：有图用图，没图用渐变 + 课程名首字撑住。
+                 两种模式的容器尺寸完全一样，切换时卡片高度不会跳。 -->
+            <view class="cover">
+                <image wx:if="{{item.cover}}"
+                       class="cover-img"
+                       src="{{item.cover}}"
+                       mode="aspectFill"
+                       lazy-load="{{true}}" />
+                <view wx:else class="cover-fallback {{item.tone}}">
+                    <text class="cover-initial">{{item.initial}}</text>
+                </view>
+            </view>
+
+            <view class="body">
+                <view class="body-top">
+                    <text class="name">{{item.name}}</text>
+                    <!-- 类别只在有值时出现，避免一个空的圆角框 -->
+                    <text wx:if="{{item.category}}" class="chip chip-brand">{{item.category}}</text>
+                </view>
+
+                <!-- 一句话简介：后台没填就整行不渲染，
+                     不要留一条空白让卡片看起来像缺了块 -->
+                <text wx:if="{{item.summary}}" class="summary">{{item.summary}}</text>
+
+                <!-- meta：每项都是「有才显示」，所以用 block 包住逐项判断 -->
+                <view class="meta">
+                    <view wx:if="{{item.age_label}}" class="meta-item">
+                        <t-icon name="user" size="24rpx" color="#9AA3AF" />
+                        <text>{{item.age_label}}</text>
+                    </view>
+                    <view wx:if="{{item.lessons}}" class="meta-item">
+                        <t-icon name="calendar" size="24rpx" color="#9AA3AF" />
+                        <text>{{item.lessons}} 课时</text>
+                    </view>
+                    <view wx:if="{{item.duration_label}}" class="meta-item">
+                        <t-icon name="time" size="24rpx" color="#9AA3AF" />
+                        <text>每次 {{item.duration_label}}</text>
+                    </view>
+                </view>
+
+                <!-- 价格：按产品口径「可选、默认不显示」。
+                     后台留空时整个块不出现，也不写「面议」之类的兜底文案 ——
+                     那是替运营做决定。 -->
+                <view class="foot">
+                    <text wx:if="{{item.price_label}}" class="price">{{item.price_label}}</text>
+                    <view class="more">
+                        <text>查看详情</text>
+                        <t-icon name="chevron-right" size="24rpx" color="#2F6BED" />
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <view class="foot-tip">想了解具体开班时间，可以联系老师</view>
+    </block>
+
+    <view class="safe-bottom"></view>
+</view>

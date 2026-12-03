@@ -130,10 +130,20 @@ page {
   color: var(--wl-text-1);
 }
 
-/* .section-more 已于 2026-11-27 删除：
-   它是首页「上课日常 → 查看全部」那个链接的样式，全项目仅此一处引用。
-   那个入口随无限滚动上线一起去掉了（列表本身就能一滑到底，
-   没必要再单开一页），样式留着就是死代码。 */
+/* 区块标题右侧的「全部 xxx ›」文字链
+   2026-11-27 曾删过一次（当时首页「上课日常」的入口随无限滚动一起去掉了），
+   2026-12-01 随首页课程横滑区重新加回来 —— 这次是真的在用，
+   不是死代码。 */
+.section-more {
+  display: flex;
+  align-items: center;
+  font-size: var(--wl-fs-cap);
+  color: var(--wl-text-3);
+}
+
+.section-more text {
+  margin-right: 2rpx;
+}
 
 /* ========== 辅助文字 ========== */
 .muted {
