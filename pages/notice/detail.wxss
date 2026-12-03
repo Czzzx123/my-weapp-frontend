@@ -1,0 +1,177 @@
+/* 公告详情
+ *
+ * 这一份是独立写的，不从 courses/detail.wxss 复用 ——
+ * 小程序页面样式不跨页生效，直接抄 class 名会「有 class 没样式」，
+ * 而且不报错、不警告，只能靠肉眼发现页面长得不对。
+ */
+
+.page {
+    padding: var(--wl-sp-3);
+    padding-bottom: 0;
+    box-sizing: border-box;
+}
+
+/* ========== 已下线提示条 ========== */
+/* 配色沿用课程详情页的下架提示条：同一种「这条内容不再是当前状态」
+   的语义，两处颜色必须一致，否则家长会以为公告的提示是另一种警告。 */
+.offline-bar {
+    display: flex;
+    align-items: center;
+    padding: var(--wl-sp-2) var(--wl-sp-3);
+    margin-bottom: var(--wl-sp-3);
+    border-radius: var(--wl-r-m);
+    background-color: var(--wl-accent-bg);
+    font-size: var(--wl-fs-cap);
+    color: #B26A1F;
+}
+
+.offline-bar text {
+    margin-left: 8rpx;
+}
+
+/* ========== 正文卡 ========== */
+.article {
+    padding: var(--wl-sp-4) var(--wl-sp-3);
+}
+
+.title {
+    display: block;
+    font-size: 40rpx;
+    font-weight: 600;
+    color: var(--wl-text-1);
+    line-height: 1.4;
+    /* 标题不截断：列表页已经截过两行，用户点进来就是要看全的。
+       这里再截一次会让长标题永远看不到后半句。 */
+}
+
+.meta {
+    display: flex;
+    align-items: center;
+    margin-top: var(--wl-sp-2);
+    padding-bottom: var(--wl-sp-3);
+    border-bottom: 1rpx solid var(--wl-divider);
+}
+
+.date {
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-3);
+}
+
+/* 配图：宽度撑满卡片，高度由 widthFix 按原图比例算。
+   外面套一层圆角 + 溢出裁剪，否则直角图片会戳出卡片圆角。 */
+.hero {
+    display: block;
+    width: 100%;
+    margin-top: var(--wl-sp-3);
+    border-radius: var(--wl-r-m);
+    overflow: hidden;
+    background-color: var(--wl-divider);
+}
+
+/* ========== 段落 ========== */
+.content {
+    margin-top: var(--wl-sp-3);
+}
+
+/* 用 view + text 逐段渲染，不靠 white-space:pre-line ——
+   小程序部分基础库版本对 pre-line 支持不一致（有时整段不换行）。 */
+.para {
+    display: block;
+    font-size: var(--wl-fs-body);
+    color: var(--wl-text-1);
+    line-height: 1.75;
+    /* 段间距而不是首行缩进：手机上段间距比缩进更容易扫读，
+       和课程详情页的 .para 保持一致。 */
+    margin-bottom: var(--wl-sp-3);
+}
+
+.para:last-child {
+    margin-bottom: 0;
+}
+
+/* ========== 底部入口 ========== */
+/* 详情页底部「查看全部公告」是列表页的唯一入口（不新增常驻 tab）：
+   用户读完一条公告、想看还有没有别的，这里是最自然的落点。 */
+.foot-tip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--wl-sp-3) var(--wl-sp-4);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-brand);
+    line-height: 1.6;
+}
+
+.foot-tip text {
+    margin-right: 4rpx;
+}
+
+/* ========== 状态卡（错误 / 不存在） ========== */
+.state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--wl-sp-8) var(--wl-sp-4);
+}
+
+.state-title {
+    margin-top: var(--wl-sp-3);
+    font-size: var(--wl-fs-body);
+    color: var(--wl-text-2);
+}
+
+.state-sub {
+    margin-top: 8rpx;
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-3);
+    text-align: center;
+    line-height: 1.6;
+}
+
+.state-btn {
+    margin-top: var(--wl-sp-4);
+    padding: 0 var(--wl-sp-6);
+    height: 72rpx;
+    line-height: 72rpx;
+    border-radius: var(--wl-r-pill);
+    background-color: var(--wl-brand);
+    color: #ffffff;
+    font-size: var(--wl-fs-body);
+}
+
+/* ========== 骨架屏 ========== */
+/* 形状跟着真实内容走：一个高标题 + 一行日期 + 三行正文。
+   骨架和最终版差太远时，数据一到位页面会明显跳一下。 */
+.skeleton {
+    padding: var(--wl-sp-4) var(--wl-sp-3);
+}
+
+.sk-line {
+    height: 24rpx;
+    margin-top: var(--wl-sp-2);
+    border-radius: var(--wl-r-s);
+    background-color: var(--wl-divider);
+}
+
+.sk-line-title {
+    height: 40rpx;
+    width: 62%;
+    margin-top: 0;
+}
+
+.sk-line-meta {
+    height: 20rpx;
+    width: 28%;
+    margin-top: var(--wl-sp-3);
+    margin-bottom: var(--wl-sp-3);
+}
+
+.sk-line-short {
+    width: 34%;
+}
+
+/* app.wxss 只有 .tapable:active 伪类，
+   小程序里给 view 加 hover-class 才是可靠的按压反馈。 */
+.tapable-hover {
+    opacity: 0.82;
+}

@@ -10,7 +10,9 @@
         "pages/leave/leave",
         "pages/leave/records",
         "pages/courses/courses",
-        "pages/courses/detail"
+        "pages/courses/detail",
+        "pages/notice/list",
+        "pages/notice/detail"
     ],
     "window": {
         "navigationBarTitleText": "未蓝科技",

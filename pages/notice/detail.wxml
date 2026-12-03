@@ -1,0 +1,67 @@
+<!--公告详情：公开内容，不需要登录-->
+<view class="page">
+
+    <block wx:if="{{state === 'loading'}}">
+        <view class="skeleton card">
+            <view class="sk-line sk-line-title"></view>
+            <view class="sk-line sk-line-meta"></view>
+            <view class="sk-line"></view>
+            <view class="sk-line"></view>
+            <view class="sk-line sk-line-short"></view>
+        </view>
+    </block>
+
+    <view wx:elif="{{state === 'error'}}" class="state card">
+        <t-icon name="wifi-off" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">公告加载失败</text>
+        <text class="state-sub">检查一下网络，再试一次</text>
+        <view class="state-btn tapable" bindtap="onRetry" hover-class="tapable-hover">重试</view>
+    </view>
+
+    <view wx:elif="{{state === 'notfound'}}" class="state card">
+        <t-icon name="sound" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">公告不存在或已下线</text>
+        <text class="state-sub">可能链接有误，或这条公告已经撤下</text>
+        <view class="state-btn tapable" bindtap="gotoList" hover-class="tapable-hover">看看其他公告</view>
+    </view>
+
+    <block wx:else>
+        <!-- 已下线提示条
+             常驻在内容最上方，用普通块而不是 fixed：
+             家长从旧链接进来，一进门就要知道「这条已经撤了」。 -->
+        <view wx:if="{{isOffline}}" class="offline-bar">
+            <t-icon name="info-circle" size="28rpx" color="#F5A454" />
+            <text>该公告已下线，仅作留档查看</text>
+        </view>
+
+        <view class="article card">
+            <text class="title">{{notice.title}}</text>
+
+            <view class="meta">
+                <text class="date">{{notice.date_label}}</text>
+            </view>
+
+            <!-- 配图放在标题之后、正文之前：
+                 先让人确认「是哪条公告」，再看图，再读正文 -->
+            <image wx:if="{{notice.img}}"
+                   class="hero"
+                   src="{{notice.img}}"
+                   mode="widthFix"
+                   lazy-load="{{true}}" />
+
+            <!-- 正文逐段渲染。
+                 直接 <text>{{notice.content}}</text> 会把换行折叠成空格，
+                 一整篇挤成一块。 -->
+            <view class="content">
+                <text wx:for="{{paragraphs}}" wx:key="*this" class="para">{{item}}</text>
+            </view>
+        </view>
+
+        <view class="foot-tip tapable" bindtap="gotoList" hover-class="tapable-hover">
+            <text>查看全部公告</text>
+            <t-icon name="chevron-right" size="24rpx" color="#2F6BED" />
+        </view>
+    </block>
+
+    <view class="safe-bottom"></view>
+</view>

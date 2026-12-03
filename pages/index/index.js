@@ -62,7 +62,12 @@ Page({
             { tag: '热门课程', title: 'Scratch 动画创作', subtitle: '零基础也能做出动画故事', theme: 'mint' },
             { tag: '动手实践', title: '机器人搭建与编程', subtitle: '从齿轮传动到自动避障', theme: 'purple' }
         ],
-        notice: '欢迎来到未蓝科技 · 智慧教育平台',
+        // 首页公告卡只放最新一条（后端 BannerView 顺带返回），点进去看详情。
+        //
+        // 2026-12-03 之前这里是写死的一句话 + 后端只取 content 第一行，
+        // 标题、配图、发布日期全丢，而且点不动。
+        // 现在存的是 NoticeListSerializer 的完整对象，没公告时是 null。
+        notice: null,
         noticeVisible: true,
         // 上课日常：真实数据由 fetchDaily() 填入，这里给空数组而不是假数据。
         // 空数据显示占位文案（dailyEmpty），避免首页一进来闪一下假卡片。
@@ -370,6 +375,18 @@ Page({
         this.setData({ noticeVisible: !wx.getStorageSync(todayKey()) })
     },
 
+    // 点公告卡 → 公告详情
+    //
+    // 关掉公告是点右上角那个 ×，点卡片本身是「我要看这篇」。
+    // 两者必须分开：把整张卡都做成关闭区域的话，
+    // 家长想看内容时一点就消失了，还得等第二天才回来。
+    gotoNotice() {
+        var n = this.data.notice
+        if (!n || !n.id) return
+        track('feedback_action', { type: 'notice_open', page_id: 'index' })
+        wx.navigateTo({ url: '/pages/notice/detail?id=' + n.id })
+    },
+
     closeNotice() {
         wx.setStorageSync(todayKey(), 1)
         this.setData({ noticeVisible: false })
@@ -488,12 +505,22 @@ Page({
             .then((res) => {
                 if (res) {
                     var banner = res.banner || (res.data && res.data.banner)
-                    var notice = (res.notice && res.notice.content) || (res.data && res.data.notice && res.data.notice.content)
+                    // 公告是对象（含 id/title/summary_text/img/date_label），不是字符串。
+                    //
+                    // 此前这里取的是 res.notice.content 再截第一行 ——
+                    // 标题、配图、日期全丢，家长看到的是一句没有来源的话。
+                    // 后端已改用 NoticeListSerializer，正好是列表页同一份结构。
+                    var notice = res.notice || (res.data && res.data.notice) || null
                     var patch = {}
                     if (banner && banner.length) patch.banner_list = banner
-                    if (notice) {
+                    if (notice && notice.id) {
                         patch.notice = notice
                         patch.noticeVisible = !wx.getStorageSync(todayKey())
+                    } else {
+                        // 没有已发布公告：整张卡不出现。
+                        // 不要退回写死的欢迎语 —— 那会让人以为「今天有通知」。
+                        patch.notice = null
+                        patch.noticeVisible = false
                     }
                     that.setData(patch)
                 }

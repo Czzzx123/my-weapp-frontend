@@ -1,0 +1,68 @@
+<!--公告列表：公开内容，不需要登录-->
+<view class="page">
+
+    <view class="head">
+        <text class="head-title">公告</text>
+        <text class="head-sub">机构通知、活动与放假安排</text>
+    </view>
+
+    <!-- 骨架屏：公告卡是「标题 + 两行摘要」，形状可预期，
+         先画出来再填数据，不会整块跳一下 -->
+    <block wx:if="{{state === 'loading'}}">
+        <view class="skeleton card" wx:for="{{[1,2,3]}}" wx:key="*this">
+            <view class="sk-line sk-line-title"></view>
+            <view class="sk-line"></view>
+            <view class="sk-line sk-line-short"></view>
+        </view>
+    </block>
+
+    <view wx:elif="{{state === 'error'}}" class="state card">
+        <t-icon name="wifi-off" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">公告加载失败</text>
+        <text class="state-sub">检查一下网络，再试一次</text>
+        <view class="state-btn tapable" bindtap="onRetry" hover-class="tapable-hover">重试</view>
+    </view>
+
+    <view wx:elif="{{state === 'empty'}}" class="state card">
+        <t-icon name="sound" size="72rpx" color="#D5DBE4" />
+        <text class="state-title">暂时没有公告</text>
+        <text class="state-sub">有通知时会在这里发布</text>
+    </view>
+
+    <block wx:else>
+        <view class="notice-card card tapable"
+              wx:for="{{notices}}"
+              wx:key="id"
+              data-id="{{item.id}}"
+              bindtap="gotoDetail"
+              hover-class="tapable-hover">
+
+            <view class="body">
+                <text class="title">{{item.title}}</text>
+                <text wx:if="{{item.summary_text}}" class="summary">{{item.summary_text}}</text>
+                <view class="foot">
+                    <text class="date">{{item.date_label}}</text>
+                    <view class="more">
+                        <text>查看</text>
+                        <t-icon name="chevron-right" size="24rpx" color="#9AA3AF" />
+                    </view>
+                </view>
+            </view>
+
+            <!-- 有配图时右侧一张缩略图。
+                 用 96x96 固定尺寸而不是自适应：公告有图没图混排，
+                 自适应会让卡片高度参差不齐，列表看起来像坏了。
+
+                 必须放在 .body 之后：flex 布局按 DOM 顺序排，
+                 写在前面缩略图会跑到左边，标题被挤到右侧 ——
+                 文字阅读习惯是从左开始，图应该在右边当装饰。 -->
+            <view wx:if="{{item.img}}" class="thumb">
+                <image class="thumb-img" src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
+            </view>
+        </view>
+
+        <view class="foot-tip">只显示已发布的公告</view>
+    </block>
+
+    <view class="safe-bottom"></view>
+</view>

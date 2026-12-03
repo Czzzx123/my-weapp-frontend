@@ -85,11 +85,23 @@
         </scroll-view>
     </view>
 
-    <!-- 公告通知卡（可关闭，当日关闭后不再弹出） -->
-    <view wx:if="{{noticeVisible}}" class="notice-card card">
-        <t-icon name="sound" size="36rpx" color="#2F6BED" />
-        <text class="notice-text">{{notice}}</text>
-        <view class="notice-close tapable" bindtap="closeNotice" aria-label="关闭公告">
+    <!-- 公告通知卡（可关闭，当日关闭后不再弹出）
+         数据来自 BannerView 附带返回的最新一条已发布公告，
+         与公告列表同一套过滤口径（草稿/已下线/未到发布时间都不会出现）。
+
+         条件里必须有 notice：initNotice() 只按「今天关过没」置 noticeVisible，
+         接口还没回来时 notice 是 null，只判 noticeVisible 会先闪一个空卡片。 -->
+    <view wx:if="{{noticeVisible && notice}}" class="notice-card card tapable"
+          bindtap="gotoNotice"
+          hover-class="tapable-hover">
+        <t-icon class="notice-icon" name="sound" size="36rpx" color="#2F6BED" />
+        <view class="notice-body">
+            <!-- 标题一行截断：公告卡是首页的过路卡，不是阅读区。
+                 想看全文点进详情页。 -->
+            <text class="notice-title">{{notice.title}}</text>
+            <text wx:if="{{notice.summary_text}}" class="notice-text">{{notice.summary_text}}</text>
+        </view>
+        <view class="notice-close tapable" catchtap="closeNotice" aria-label="关闭公告">
             <t-icon name="close" size="32rpx" color="#9AA3AF" />
         </view>
     </view>

@@ -60,21 +60,12 @@ function initialOf(name) {
 // 规则：连续多个换行算一个分段边界，段落内的单个换行保留为空格。
 // 这样运营无论敲一个还是两个空行分段，效果都一样 ——
 // 要求他「必须敲两个空行」是不现实的。
-function toParagraphs(text) {
-    var raw = String(text || '')
-    if (!raw.trim()) return []
-    return raw
-        .split(/\n\s*\n/)
-        .map(function (block) {
-            // 段内的单换行：去掉行首尾空白后接一个空格。
-            // 中文正文里换行通常是排版需要，不是语义分隔，
-            // 直接接空格比删掉更好读（英文单词之间需要空格）。
-            return block.split('\n').map(function (line) {
-                return line.trim()
-            }).filter(Boolean).join(' ')
-        })
-        .filter(Boolean)
-}
+// 把一段带空行的文本切成段落
+//
+// 2026-12-03 抽到 utils/text.js 共用 —— 公告详情页也要同一套规则。
+// 复制两份之后改了一处忘了另一处，同一段文案在两个页面会显示成不同的分段。
+// 这里保留同名函数是为了不动下面已有的调用点。
+var toParagraphs = require('../../utils/text').toParagraphs
 
 Page({
     data: {

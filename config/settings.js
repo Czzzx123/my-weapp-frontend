@@ -31,7 +31,12 @@ module.exports = {
 
     // 基础内容
     banner: rootUrl + '/banner/',
-    notice: rootUrl + '/notice/',
+    // 公告：列表只返回「已发布且已到发布时间」；详情放行已下线；匿名可读
+    // 详情用法：api.notices + '<id>/'
+    //
+    // 键名用复数 notices（不是 notice）：列表和详情共用同一个路由前缀，
+    // 早先叫 notice 时容易写出 `api.notice + '1/'` 这种看着像单条接口的调用。
+    notices: rootUrl + '/notice/',
     // 首页「上课日常」：课程/活动的公开宣传内容，匿名可读
     learning: rootUrl + '/learning/',
     // 课程展示：列表只返回「已上架」，详情带大纲；匿名可读
