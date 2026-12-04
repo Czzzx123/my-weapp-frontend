@@ -3,10 +3,10 @@
 // 数据来源：GET /smart/schedule/（需登录）
 // 后端只返回「每周固定」安排，形如「周三 16:00-18:00」，
 // 把「周三」落成具体日期是本页的事（见 nextDateOf）。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
-import subscribe from '../../utils/subscribe'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
+import subscribe from '../../../utils/subscribe'
 
 var WEEK = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
@@ -419,13 +419,13 @@ Page({
         // 家长填了一遍原因却发现什么都没变，会以为系统坏了。
         if (String(ds.onLeave) === '1') {
             track('feedback_action', { type: 'leave_view_exist', page_id: 'schedule' })
-            wx.navigateTo({ url: '/pages/leave/records?from=schedule' })
+            wx.navigateTo({ url: '/subpackages/teach/leave/records?from=schedule' })
             return
         }
 
         track('feedback_action', { type: 'leave_open', page_id: 'schedule' })
 
-        var url = '/pages/leave/leave' +
+        var url = '/subpackages/teach/leave/leave' +
             '?session_id=' + sessionId +
             '&student_id=' + studentId +
             '&date=' + encodeURIComponent(date) +

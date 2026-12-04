@@ -6,9 +6,9 @@
 // **前端一律不自己算百分比**：后端已经算好 remain_percent 并夹到 0~100。
 // 自己算要处理 total=0 的除零（报名时忘填额度是必然会发生的），
 // 还要处理超额消课为负时进度条变成负宽度。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
 
 // 课时紧张线：剩余不足 20% 就提醒。定 20% 而不是 10%，
 // 因为家长从看到提醒到联系老师续费，通常要一两天，10% 可能已经上完了。
@@ -194,7 +194,7 @@ Page({
         var sid = e.currentTarget.dataset.sid
         track('menu_click', { item_id: 0, name: '上课记录', has_path: true, status: 'online' })
         wx.navigateTo({
-            url: '/pages/records/records?from=hours' + (sid ? '&student_id=' + sid : '')
+            url: '/subpackages/teach/records/records?from=hours' + (sid ? '&student_id=' + sid : '')
         })
     },
 

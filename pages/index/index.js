@@ -361,13 +361,13 @@ Page({
         var id = e.currentTarget.dataset.id
         if (!id) return
         track('feedback_action', { type: 'course_open', page_id: 'index' })
-        wx.navigateTo({ url: '/pages/courses/detail?id=' + id })
+        wx.navigateTo({ url: '/subpackages/course/courses/detail?id=' + id })
     },
 
     // 点「全部课程 ›」→ 列表页
     gotoCourses() {
         track('feedback_action', { type: 'courses_all', page_id: 'index' })
-        wx.navigateTo({ url: '/pages/courses/courses' })
+        wx.navigateTo({ url: '/subpackages/course/courses/courses' })
     },
 
     // 公告：当日已关闭则不再显示
@@ -384,7 +384,7 @@ Page({
         var n = this.data.notice
         if (!n || !n.id) return
         track('feedback_action', { type: 'notice_open', page_id: 'index' })
-        wx.navigateTo({ url: '/pages/notice/detail?id=' + n.id })
+        wx.navigateTo({ url: '/subpackages/notice/detail?id=' + n.id })
     },
 
     closeNotice() {

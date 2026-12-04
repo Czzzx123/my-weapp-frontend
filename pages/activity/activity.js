@@ -43,24 +43,24 @@ var MENU_LIST = [
     {
         id: 1, name: '全部课表', desc: '每周固定安排',
         icon: 'calendar', color: '#2F6BED', bg: '#EAF1FF',
-        path: '/pages/schedule/schedule?from=menu', badge: 0
+        path: '/subpackages/teach/schedule/schedule?from=menu', badge: 0
     },
     {
         id: 2, name: '上课记录', desc: '签到与消课',
         icon: 'history', color: '#2BB673', bg: '#E8F8F1',
-        path: '/pages/records/records?from=menu', badge: 0
+        path: '/subpackages/teach/records/records?from=menu', badge: 0
     },
     {
         // 指向记录页而不是请假表单：从菜单进来时没有「哪一节课」这个前提，
         // 直接开一个空表单，家长填完必然提交失败。记录页里有「去课表请假」的入口。
         id: 3, name: '请假', desc: '提交与进度',
         icon: 'time', color: '#2BB673', bg: '#E8F8F1',
-        path: '/pages/leave/records?from=menu', badge: 0
+        path: '/subpackages/teach/leave/records?from=menu', badge: 0
     },
     {
         id: 5, name: '课时明细', desc: '剩余与流水',
         icon: 'chart-bar', color: '#FF9A4D', bg: '#FFF3E8',
-        path: '/pages/hours/hours?from=menu', badge: 0
+        path: '/subpackages/teach/hours/hours?from=menu', badge: 0
     }
 ]
 
@@ -476,7 +476,7 @@ Page({
             class_id: next.class_id,
             day_label: next.day_label
         })
-        wx.navigateTo({ url: '/pages/schedule/schedule?from=card' })
+        wx.navigateTo({ url: '/subpackages/teach/schedule/schedule?from=card' })
     },
 
     // 点击：有效路径直接跳

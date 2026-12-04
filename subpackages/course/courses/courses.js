@@ -16,9 +16,9 @@
 // 「不闪骨架屏」这条规则和 activity 页一致：
 // 下拉刷新时如果无条件切回 loading，页面会先白一下再变回来，
 // 观感像「刷新把数据弄丢了又找回来」。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
 
 // 封面缺失时的兜底配色
 //
@@ -171,6 +171,6 @@ Page({
         var id = e.currentTarget.dataset.id
         if (!id) return
         track('feedback_action', { type: 'course_open', page_id: 'courses' })
-        wx.navigateTo({ url: '/pages/courses/detail?id=' + id })
+        wx.navigateTo({ url: '/subpackages/course/courses/detail?id=' + id })
     }
 })

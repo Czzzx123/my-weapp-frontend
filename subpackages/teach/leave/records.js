@@ -10,9 +10,9 @@
 //
 // 已撤销的记录也列出来：家长需要看到「我确实撤过一次」，
 // 否则会反复怀疑自己操作到底成没成功。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
 
 Page({
     data: {
@@ -122,7 +122,7 @@ Page({
 
     // 从记录页回到课表：家长看完记录常想顺手再请一次假
     gotoSchedule() {
-        wx.navigateTo({ url: '/pages/schedule/schedule?from=leave_records' })
+        wx.navigateTo({ url: '/subpackages/teach/schedule/schedule?from=leave_records' })
     },
 
     retry() {

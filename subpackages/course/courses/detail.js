@@ -21,9 +21,9 @@
 // 3. **底部不放按钮。**
 //    按 2026-12-01 的决定，详情页底部留安全间距、不放任何按钮 ——
 //    不留点了没反应的东西。将来要加「预约试听」时，在这里加一块即可。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
 
 var COVER_TONES = ['tone-blue', 'tone-mint', 'tone-purple', 'tone-amber']
 
@@ -65,7 +65,7 @@ function initialOf(name) {
 // 2026-12-03 抽到 utils/text.js 共用 —— 公告详情页也要同一套规则。
 // 复制两份之后改了一处忘了另一处，同一段文案在两个页面会显示成不同的分段。
 // 这里保留同名函数是为了不动下面已有的调用点。
-var toParagraphs = require('../../utils/text').toParagraphs
+var toParagraphs = require('../../../utils/text').toParagraphs
 
 Page({
     data: {
@@ -176,7 +176,7 @@ Page({
             wx.navigateBack()
             return
         }
-        wx.redirectTo({ url: '/pages/courses/courses' })
+        wx.redirectTo({ url: '/subpackages/course/courses/courses' })
     },
 
     // 分享给朋友
@@ -186,12 +186,12 @@ Page({
     onShareAppMessage() {
         var c = this.data.course
         if (!c) {
-            return { title: '未蓝科技 · 课程', path: '/pages/courses/courses' }
+            return { title: '未蓝科技 · 课程', path: '/subpackages/course/courses/courses' }
         }
         track('feedback_action', { type: 'share', page_id: 'course_detail' })
         return {
             title: c.summary ? (c.name + ' · ' + c.summary) : c.name,
-            path: '/pages/courses/detail?id=' + c.id
+            path: '/subpackages/course/courses/detail?id=' + c.id
         }
     }
 })

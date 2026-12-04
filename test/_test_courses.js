@@ -67,7 +67,7 @@ const REAL_COURSES = [
 // ---------------------------------------------------------------- ① 兜底取值
 console.log('\n① toneOf / initialOf')
 {
-    const src = read('pages/courses/courses.js')
+    const src = read('subpackages/course/courses/courses.js')
     const tones = src.match(/var COVER_TONES = \[[\s\S]*?\]/)[0]
     const hash = sliceFn(src, /function hashOf\(text\)\s*\{/)
     const tone = sliceFn(src, /function toneOf\(name\)\s*\{/)
@@ -125,8 +125,8 @@ console.log('\n② toParagraphs')
     eq(toParagraphs('  前后有空格  '), ['前后有空格'], '段首尾空白去掉')
 
     // —— 引用关系：两个详情页都必须走 utils，不能各留一份
-    const coursesDetail = read('pages/courses/detail.js')
-    const noticeDetail = read('pages/notice/detail.js')
+    const coursesDetail = read('subpackages/course/courses/detail.js')
+    const noticeDetail = read('subpackages/notice/detail.js')
     eq(/utils\/text/.test(coursesDetail), true,
         '课程详情页从 utils/text 引用 toParagraphs（不是自带一份）')
     eq(/utils\/text/.test(noticeDetail), true,
@@ -139,8 +139,8 @@ console.log('\n② toParagraphs')
 console.log('\n③ 首页 / 列表 / 详情 的配色规则一致')
 {
     const a = loadTone('pages/index/index.js')
-    const b = loadTone('pages/courses/courses.js')
-    const c = loadTone('pages/courses/detail.js')
+    const b = loadTone('subpackages/course/courses/courses.js')
+    const c = loadTone('subpackages/course/courses/detail.js')
 
     eq(a.COVER_TONES, b.COVER_TONES, '首页与列表的配色表相同')
     eq(b.COVER_TONES, c.COVER_TONES, '列表与详情的配色表相同')
@@ -161,7 +161,7 @@ console.log('\n③ 首页 / 列表 / 详情 的配色规则一致')
 // --------------------------------------------------- ④ 真实课名不撞色
 console.log('\n④ 现有 6 门课不撞色（按 id 取模时会撞，这条防回归）')
 {
-    const { toneOf, COVER_TONES } = loadTone('pages/courses/courses.js')
+    const { toneOf, COVER_TONES } = loadTone('subpackages/course/courses/courses.js')
     const used = REAL_COURSES.map((n) => toneOf(n))
     const distinct = new Set(used).size
 

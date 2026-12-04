@@ -70,31 +70,44 @@ function sliceFn(src, startPattern) {
 console.log('\n① 公告两个页面的四件套齐全')
 
 const PAGE_FILES = [
-    'pages/notice/list.js',
-    'pages/notice/list.wxml',
-    'pages/notice/list.wxss',
-    'pages/notice/list.json',
-    'pages/notice/detail.js',
-    'pages/notice/detail.wxml',
-    'pages/notice/detail.wxss',
-    'pages/notice/detail.json'
+    'subpackages/notice/list.js',
+    'subpackages/notice/list.wxml',
+    'subpackages/notice/list.wxss',
+    'subpackages/notice/list.json',
+    'subpackages/notice/detail.js',
+    'subpackages/notice/detail.wxml',
+    'subpackages/notice/detail.wxss',
+    'subpackages/notice/detail.json'
 ]
 PAGE_FILES.forEach((f) => ok(exists(f), `存在 ${f}`))
 
 // ================================================== ② 路由注册
-console.log('\n② app.json 注册了两个新页面')
+console.log('\n② app.json 在 notice 分包里注册了两个页面')
 
 {
+    // 2026-12-03 起公告页搬进了 subpackages/notice 分包：
+    // 主包只剩 tabBar 三页 + login，其余全部下沉。
+    // 所以这里不能再查 app.pages —— 公告页必须出现在 subPackages 里，
+    // 而且要落在 root = 'subpackages/notice' 那个包里。
     const app = JSON.parse(read('app.json'))
-    ok(app.pages.indexOf('pages/notice/list') >= 0,
-        'pages 数组含 pages/notice/list')
-    ok(app.pages.indexOf('pages/notice/detail') >= 0,
-        'pages 数组含 pages/notice/detail')
+    const subs = app.subPackages || app.subpackages || []
+    const pack = subs.filter((p) => p.root === 'subpackages/notice')[0]
+    ok(!!pack, 'app.json 有 root = subpackages/notice 的分包')
+    if (pack) {
+        ok(pack.pages.indexOf('list') >= 0, 'notice 分包含 list')
+        ok(pack.pages.indexOf('detail') >= 0, 'notice 分包含 detail')
+    }
+    // 反向：公告页不能同时留在主包 pages 里，否则分包白做（页面仍占主包体积）
+    ok(app.pages.indexOf('pages/notice/list') < 0,
+        '主包 pages 里没有 pages/notice/list（真的下沉了）')
+    ok(app.pages.indexOf('pages/notice/detail') < 0,
+        '主包 pages 里没有 pages/notice/detail')
+
     // 公告页都自带 json，如果 app.json 再写 usingComponents 会互相覆盖
-    const listCfg = JSON.parse(read('pages/notice/list.json'))
+    const listCfg = JSON.parse(read('subpackages/notice/list.json'))
     eq(listCfg.navigationBarTitleText, '公告', '列表页标题')
     eq(listCfg.enablePullDownRefresh, true, '列表页开启下拉刷新（onPullDownRefresh 才有用）')
-    const detailCfg = JSON.parse(read('pages/notice/detail.json'))
+    const detailCfg = JSON.parse(read('subpackages/notice/detail.json'))
     eq(detailCfg.navigationBarTitleText, '公告详情', '详情页标题')
     // 详情页没有实现 onPullDownRefresh，开着下拉刷新会转圈但什么都不发生
     eq(detailCfg.enablePullDownRefresh, false,
@@ -111,8 +124,8 @@ console.log('\n③ api 接口键名与调用方一致')
     ok(/notices\s*:\s*rootUrl\s*\+\s*'\/notice\/'/.test(settings),
         'settings.js 导出 notices 键，指向 /notice/')
 
-    const listSrc = stripComments(read('pages/notice/list.js'))
-    const detailSrc = stripComments(read('pages/notice/detail.js'))
+    const listSrc = stripComments(read('subpackages/notice/list.js'))
+    const detailSrc = stripComments(read('subpackages/notice/detail.js'))
     ok(/api\.notices\b/.test(listSrc), '列表页用 api.notices')
     ok(/api\.notices\s*\+\s*this\._id\s*\+\s*'\//.test(detailSrc),
         '详情页用 api.notices + id + "/"')
@@ -126,7 +139,7 @@ console.log('\n③ api 接口键名与调用方一致')
 console.log('\n④ 列表页：四态与「失败时清空旧数据」')
 
 {
-    const src = stripComments(read('pages/notice/list.js'))
+    const src = stripComments(read('subpackages/notice/list.js'))
 
     ok(/state:\s*'loading'/.test(src), '初始 state 是 loading')
     ok(/'empty'/.test(src), '有 empty 态（接口通了但没公告，不是错误）')
@@ -147,16 +160,16 @@ console.log('\n④ 列表页：四态与「失败时清空旧数据」')
     ok(/logged/.test(src) === false, '列表页没有登录门槛（公告是公开内容）')
     ok(/getStorageSync\(['"]token/.test(src) === false, '列表页不读 token')
 
-    // 页面路径
-    ok(/url:\s*'\/pages\/notice\/detail\?id='\s*\+\s*id/.test(src),
-        'gotoDetail 跳到 /pages/notice/detail?id=')
+    // 页面路径（分包后是 /subpackages/notice/detail，不是 /pages/notice/detail）
+    ok(/url:\s*'\/subpackages\/notice\/detail\?id='\s*\+\s*id/.test(src),
+        'gotoDetail 跳到 /subpackages/notice/detail?id=')
 }
 
 // ============================================ ⑤ 详情页逻辑
 console.log('\n⑤ 详情页：404 与网络故障要分开')
 
 {
-    const src = stripComments(read('pages/notice/detail.js'))
+    const src = stripComments(read('subpackages/notice/detail.js'))
 
     // *** 关键回归点 ***
     // utils/request.js 里 HTTP 40x 的 err.type 是 'http' 不是 'business'。
@@ -182,8 +195,12 @@ console.log('\n⑤ 详情页：404 与网络故障要分开')
 
     // 分享
     const shareFn = sliceFn(src, /onShareAppMessage\(\)\s*\{/)
-    ok(/path:\s*'\/pages\/notice\/detail\?id='\s*\+\s*n\.id/.test(shareFn),
+    ok(/path:\s*'\/subpackages\/notice\/detail\?id='\s*\+\s*n\.id/.test(shareFn),
         '分享路径带 id，朋友点进来能直接看这条')
+    // 分享路径必须和分包后的真实路径一致 —— 写成旧路径时，
+    // 分享卡片点开是「页面不存在」，而且只在别人手机上才暴露
+    ok(/\/pages\/notice/.test(shareFn) === false,
+        '分享路径里没有残留 /pages/notice（分包后是 /subpackages/notice）')
 }
 
 // ============================================ ⑥ 首页公告卡
@@ -239,8 +256,8 @@ console.log('\n⑦ WXML 用到的 class 在 WXSS 里都有定义')
     const APP_WXSS = read('app.wxss')
 
     ;[
-        ['pages/notice/list.wxml', 'pages/notice/list.wxss'],
-        ['pages/notice/detail.wxml', 'pages/notice/detail.wxss'],
+        ['subpackages/notice/list.wxml', 'subpackages/notice/list.wxss'],
+        ['subpackages/notice/detail.wxml', 'subpackages/notice/detail.wxss'],
         // 首页也一起查：公告卡改样式时最容易出现「WXSS 改了名、WXML 还挂旧名」，
         // 这种错在模拟器上只表现为「这段文字没两行截断」，很容易被当成没生效。
         ['pages/index/index.wxml', 'pages/index/index.wxss']
@@ -290,7 +307,7 @@ console.log('\n⑧ 多行截断：clamp 必须配 -webkit-box')
 {
     // 同一段里写两次 display 会后写覆盖先写；
     // clamp 又只能配 -webkit-box。两件事撞在一起时很容易写错。
-    ;['pages/notice/list.wxss', 'pages/index/index.wxss'].forEach(function (f) {
+    ;['subpackages/notice/list.wxss', 'pages/index/index.wxss'].forEach(function (f) {
         // 必须先剥 CSS 注释：解释「为什么不能写 display:block」的那段文字
         // 本身就会被 display: 正则命中，得到假阳性。
         const css = stripComments(read(f))

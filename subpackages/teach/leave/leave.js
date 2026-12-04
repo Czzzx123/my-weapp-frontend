@@ -14,9 +14,9 @@
 // 3. **提交成功的反馈要说清「会发生什么」。**
 //    家长最担心的是「我请了假，老师知道吗？还会催我送孩子吗？」。
 //    所以成功弹窗明确说「老师那边看得到」「今天不会再提醒你」。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
 
 // 快捷原因。不用问「是不是病假」这类分类 ——
 // 家长只想快点填完，分类是老师那边的统计需求，不该让家长承担。

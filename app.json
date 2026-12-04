@@ -3,17 +3,51 @@
         "pages/index/index",
         "pages/my/my",
         "pages/activity/activity",
-        "pages/login/login",
-        "pages/schedule/schedule",
-        "pages/hours/hours",
-        "pages/records/records",
-        "pages/leave/leave",
-        "pages/leave/records",
-        "pages/courses/courses",
-        "pages/courses/detail",
-        "pages/notice/list",
-        "pages/notice/detail"
+        "pages/login/login"
     ],
+    "subPackages": [
+        {
+            "root": "subpackages/teach",
+            "name": "teach",
+            "pages": [
+                "schedule/schedule",
+                "hours/hours",
+                "records/records",
+                "leave/leave",
+                "leave/records"
+            ]
+        },
+        {
+            "root": "subpackages/course",
+            "name": "course",
+            "pages": [
+                "courses/courses",
+                "courses/detail"
+            ]
+        },
+        {
+            "root": "subpackages/notice",
+            "name": "notice",
+            "pages": [
+                "list",
+                "detail"
+            ]
+        }
+    ],
+    "preloadRule": {
+        "pages/index/index": {
+            "network": "all",
+            "packages": ["teach", "notice"]
+        },
+        "pages/activity/activity": {
+            "network": "wifi",
+            "packages": ["teach", "course"]
+        },
+        "pages/my/my": {
+            "network": "all",
+            "packages": ["teach"]
+        }
+    },
     "window": {
         "navigationBarTitleText": "未蓝科技",
         "navigationBarBackgroundColor": "#fff",
@@ -48,15 +82,8 @@
     },
     "usingComponents": {
         "t-button": "tdesign-miniprogram/button/button",
-        "t-cell": "tdesign-miniprogram/cell/cell",
-        "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
-        "t-grid": "tdesign-miniprogram/grid/grid",
-        "t-grid-item": "tdesign-miniprogram/grid-item/grid-item",
         "t-icon": "tdesign-miniprogram/icon/icon",
-        "t-image": "tdesign-miniprogram/image/image",
-        "t-notice-bar": "tdesign-miniprogram/notice-bar/notice-bar",
-        "t-input": "tdesign-miniprogram/input/input",
-        "t-divider": "tdesign-miniprogram/divider/divider"
+        "t-input": "tdesign-miniprogram/input/input"
     },
     "sitemapLocation": "sitemap.json",
     "lazyCodeLoading": "requiredComponents"

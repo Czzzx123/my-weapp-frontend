@@ -15,9 +15,9 @@
 //      家长记得「那天明明扣了一课时」，现在不见了，会以为系统偷偷改账。
 //   3. 扣的课时数用绝对值展示（-1 → "1"），符号交给前缀文案表达。
 //      WXML 里的 {{-item.delta}} 一元负号在部分基础库上静默失效。
-import api from '../../config/settings'
-import request from '../../utils/request'
-import { track } from '../../utils/track'
+import api from '../../../config/settings'
+import request from '../../../utils/request'
+import { track } from '../../../utils/track'
 
 var WEEK_LABEL = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
@@ -252,7 +252,7 @@ Page({
     },
 
     gotoHours() {
-        wx.navigateTo({ url: '/pages/hours/hours?from=lesson_records' })
+        wx.navigateTo({ url: '/subpackages/teach/hours/hours?from=lesson_records' })
     },
 
     retry() {

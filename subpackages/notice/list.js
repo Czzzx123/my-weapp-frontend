@@ -79,6 +79,6 @@ Page({
         var id = e.currentTarget.dataset.id
         if (!id) return
         track('feedback_action', { type: 'notice_open', page_id: 'notice_list' })
-        wx.navigateTo({ url: '/pages/notice/detail?id=' + id })
+        wx.navigateTo({ url: '/subpackages/notice/detail?id=' + id })
     }
 })

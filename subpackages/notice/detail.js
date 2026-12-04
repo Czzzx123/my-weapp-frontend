@@ -100,7 +100,7 @@ Page({
             wx.navigateBack()
             return
         }
-        wx.redirectTo({ url: '/pages/notice/list' })
+        wx.redirectTo({ url: '/subpackages/notice/list' })
     },
 
     gotoList() {
@@ -111,17 +111,17 @@ Page({
             wx.navigateBack()
             return
         }
-        wx.redirectTo({ url: '/pages/notice/list' })
+        wx.redirectTo({ url: '/subpackages/notice/list' })
     },
 
     // 路径带 id，朋友点进来能直接看到这条公告
     onShareAppMessage() {
         var n = this.data.notice
-        if (!n) return { title: '未蓝科技 · 公告', path: '/pages/notice/list' }
+        if (!n) return { title: '未蓝科技 · 公告', path: '/subpackages/notice/list' }
         track('feedback_action', { type: 'share', page_id: 'notice_detail' })
         return {
             title: n.title,
-            path: '/pages/notice/detail?id=' + n.id
+            path: '/subpackages/notice/detail?id=' + n.id
         }
     }
 })
