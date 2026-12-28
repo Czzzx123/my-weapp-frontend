@@ -6,8 +6,8 @@
 // ====================
 //
 // 1. **正文要保留分段。** 后端存的是带空行的纯文本，直接塞进 <text>
-//    会把换行折叠成空格，一整篇挤成一块。用 utils/text.js 的
-//    toParagraphs（与课程详情页共用同一套规则）。
+//    会把换行折叠成空格，一整篇挤成一块。用本分包 text.js 的
+//    toParagraphs（与课程详情页同一套规则，副本由测试比对一致性）。
 //
 // 2. **已下线的公告仍然能打开。**
 //    后端详情接口放行 status='offline'，是为了让家长从旧链接
@@ -24,7 +24,7 @@ import api from '../../config/settings'
 import request from '../../utils/request'
 import { track } from '../../utils/track'
 
-var toParagraphs = require('../../utils/text').toParagraphs
+var toParagraphs = require('./text').toParagraphs
 
 Page({
     data: {

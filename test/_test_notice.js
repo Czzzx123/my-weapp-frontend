@@ -187,7 +187,9 @@ console.log('\n⑤ 详情页：404 与网络故障要分开')
     // 正文分段
     ok(/toParagraphs\(notice\.content\)/.test(src),
         '正文用 toParagraphs 分段，不是直接塞 <text>')
-    ok(/utils\/text/.test(src), '从 utils/text 引用 toParagraphs')
+    // 2026-12-28 下沉：公告详情改用本分包 ./text（主包那份零引用会被代码质量判掉）
+    ok(/require\('\.\/text'\)/.test(src), '从本分包 ./text 引用 toParagraphs')
+    ok(/utils\/text/.test(src) === false, '不再引用主包 utils/text')
 
     // 返回逻辑：分享进来时没有上一页，navigateBack 会失败
     ok(/getCurrentPages\(\)/.test(src), 'goBack 先看页面栈深度')

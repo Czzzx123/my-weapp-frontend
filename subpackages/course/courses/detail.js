@@ -62,10 +62,11 @@ function initialOf(name) {
 // 要求他「必须敲两个空行」是不现实的。
 // 把一段带空行的文本切成段落
 //
-// 2026-12-03 抽到 utils/text.js 共用 —— 公告详情页也要同一套规则。
-// 复制两份之后改了一处忘了另一处，同一段文案在两个页面会显示成不同的分段。
-// 这里保留同名函数是为了不动下面已有的调用点。
-var toParagraphs = require('../../../utils/text').toParagraphs
+// 2026-12-03 抽到共用工具；2026-12-28 按分包下沉到本分包目录（text.js）。
+// 公告分包里有一份逐字相同的副本 —— 分包之间不能互相引用，
+// 而放主包会被微信「代码质量」判成「主包未使用的 JS 文件」。
+// 两份一致性由 test/_test_subpackage.js 比对字节兜住。
+var toParagraphs = require('./text').toParagraphs
 
 Page({
     data: {

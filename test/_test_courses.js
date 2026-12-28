@@ -104,9 +104,11 @@ console.log('\n① toneOf / initialOf')
 console.log('\n② toParagraphs')
 {
     // 2026-12-03 这个函数从 courses/detail.js 抽到了 utils/text.js（公告详情也要用）。
-    // 测试改成直接从新家读，并且断言「课程详情页确实引用的是这一份」——
-    // 否则两处各写一份、改了一处忘了另一处，测试照样绿。
-    const utilSrc = read('utils/text.js')
+    // 2026-12-28 按分包下沉：主包那份删掉，两个分包各一份（text.js）——
+    // 主包零引用会被微信「代码质量」判成「主包未使用的 JS 文件」。
+    // 这里从课程分包那份读来测逻辑，引用关系与两份一致性在
+    // _test_subpackage.js 里钉。
+    const utilSrc = read('subpackages/course/courses/text.js')
     const toParagraphs = new Function(
         sliceFn(utilSrc, /function toParagraphs\(text\)\s*\{/) +
         '\nreturn toParagraphs'
@@ -124,13 +126,17 @@ console.log('\n② toParagraphs')
     eq(toParagraphs('第一行\n第二行'), ['第一行 第二行'], '段内单换行变空格')
     eq(toParagraphs('  前后有空格  '), ['前后有空格'], '段首尾空白去掉')
 
-    // —— 引用关系：两个详情页都必须走 utils，不能各留一份
+    // —— 引用关系：两个详情页都走各自分包的 text.js（不再从主包 utils 引）
     const coursesDetail = read('subpackages/course/courses/detail.js')
     const noticeDetail = read('subpackages/notice/detail.js')
-    eq(/utils\/text/.test(coursesDetail), true,
-        '课程详情页从 utils/text 引用 toParagraphs（不是自带一份）')
-    eq(/utils\/text/.test(noticeDetail), true,
-        '公告详情页从 utils/text 引用 toParagraphs')
+    eq(/require\('\.\/text'\)/.test(coursesDetail), true,
+        '课程详情页从本分包 ./text 引用 toParagraphs')
+    eq(/require\('\.\/text'\)/.test(noticeDetail), true,
+        '公告详情页从本分包 ./text 引用 toParagraphs')
+    eq(/utils\/text/.test(coursesDetail), false,
+        '课程详情页不再引用主包 utils/text（已下沉）')
+    eq(/utils\/text/.test(noticeDetail), false,
+        '公告详情页不再引用主包 utils/text（已下沉）')
     eq(/function toParagraphs/.test(coursesDetail), false,
         '课程详情页里没有第二份 toParagraphs 定义')
 }

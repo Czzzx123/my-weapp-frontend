@@ -119,11 +119,17 @@ console.log('\n② 每个分包声明的页面，磁盘上四件套齐全')
     })
 
     // 反向：磁盘上有 .js 但没注册 -> 不会被编译进任何包（看着能用其实是死的）
+    //
+    // 只把「页面」算进来：页面有四件套（有同名 .wxml），而分包里的
+    // 纯工具文件（如 subpackages/notice/text.js）本来就**不该**注册 —
+    // 它是被 require 的模块，不是页面。2026-12-28 把 utils/text.js 下沉成
+    // 两个分包各自的 text.js 后，这里曾把它误报成孤儿页面。
     const registered = new Set(APP.pages)
     SUBS.forEach((s) => s.pages.forEach((p) => registered.add(path.posix.join(s.root, p))))
 
     const diskPages = walkJs('pages')
         .concat(walkJs('subpackages'))
+        .filter((f) => exists(f.replace(/\.js$/, '.wxml')))
         .map((f) => f.replace(/\.js$/, ''))
 
     const unregistered = diskPages.filter((p) => !registered.has(p))
@@ -323,6 +329,95 @@ console.log('\n⑦ preloadRule 只引用存在的分包名')
         const net = rule[trigger].network
         ok(net === 'all' || net === 'wifi',
             `${trigger} 的 network 是 all 或 wifi（实际 ${net}）`)
+    })
+}
+
+// ================================================== ⑧ 主包没有「只被分包用」的 JS
+console.log('\n⑧ 主包内不存在仅被分包使用的 JS（微信代码质量规则）')
+{
+    // 2026-12-28：开发者工具「代码质量」报
+    //   「主包内不应存在主包未使用的 JS 文件：utils/text.js」
+    // 原因是 utils/text.js 只有课程详情和公告详情两个分包页在 require，
+    // 主包自己一处都没引用。它明明只占 1.5KB，但规则不管体积大小。
+    //
+    // 微信官方给的处理方式：把这类 JS 拆到对应的分包里。
+    // 分包之间不能互相引用，所以两个分包各放一份（见 ⑧-b 的两份一致）。
+    //
+    // 这里把这条规则静态复现出来：算「主包 JS 只被分包引用、主包零引用」的集合，
+    // 必须为空 —— 以后再把什么工具随手放进主包，这里会直接报。
+
+    // 主包 JS：app.js + pages/ + components/ + utils/ + config/
+    // （miniprogram_npm 是组件库，不算 —— 它由 usingComponents 引用）
+    const mainJs = ['app.js']
+        .concat(walkJs('pages'))
+        .concat(walkJs('components'))
+        .concat(walkJs('utils'))
+        .concat(walkJs('config'))
+
+    const subJs = walkJs('subpackages')
+
+    // 收集「谁 require 了谁」。相对路径按各自目录解析成仓库相对路径。
+    function collectRefs(fromFiles) {
+        const map = {}   // target -> [from...]
+        fromFiles.forEach((f) => {
+            const src = stripComments(read(f))
+            const dir = path.posix.dirname(f)
+            const re = /(?:from\s+|require\(\s*)['"](\.[^'"]+)['"]/g
+            let m
+            while ((m = re.exec(src))) {
+                const t = path.posix.normalize(path.posix.join(dir, m[1]))
+                const cands = [t, t + '.js', t + '/index.js']
+                const hit = cands.find((c) => exists(c))
+                if (!hit) continue
+                ;(map[hit] = map[hit] || []).push(f)
+            }
+        })
+        return map
+    }
+
+    const refsBySub = collectRefs(subJs)
+    const refsByMain = collectRefs(mainJs)
+
+    // 主包 JS 里：被分包引用、但主包内没有任何引用的
+    const onlyUsedBySub = mainJs.filter((f) =>
+        (refsBySub[f] && refsBySub[f].length > 0) &&
+        !(refsByMain[f] && refsByMain[f].length > 0)
+    )
+
+    // 先断言「确实扫到了东西」—— 防止 walkJs 或正则写错导致空集假绿
+    ok(mainJs.length > 10, `扫到主包 JS ${mainJs.length} 个（> 10）`)
+    ok(subJs.length > 5, `扫到分包 JS ${subJs.length} 个（> 5）`)
+
+    eq(onlyUsedBySub, [],
+        '主包里没有「只被分包引用、主包零引用」的 JS（会被代码质量判未通过）')
+
+    // 反向：确认上面这套检测真能抓到问题 —— 若 utils/text.js 还在主包，必须被列出
+    // （这条用「假设它还在」的方式验证：utils/text.js 现在应该不存在了）
+    ok(!exists('utils/text.js'),
+        'utils/text.js 已从主包删除（下沉到两个分包）')
+
+    // ---- ⑧-b 两个分包里的副本必须逐字一致 ----
+    //
+    // 分包之间不能互相引用，所以课程详情和公告详情各自带一份 toParagraphs。
+    // 改了一份忘了另一份 → 两个页面同一段文案分段不同，而且测试若只测一份
+    // 照样全绿。所以直接比对两文件字节，必须完全相同。
+    const courseText = read('subpackages/course/courses/text.js')
+    const noticeText = read('subpackages/notice/text.js')
+    eq(courseText, noticeText,
+        'subpackages/course/courses/text.js 与 subpackages/notice/text.js 逐字相同')
+
+    // 两份都要有真正的函数与导出（防止有人把其中一份改成空文件而比对仍相等）
+    ;['subpackages/course/courses/text.js', 'subpackages/notice/text.js'].forEach((f) => {
+        const src = read(f)
+        ok(/function toParagraphs\(text\)\s*\{/.test(src), `${f} 定义了 toParagraphs`)
+        ok(/module\.exports\s*=\s*\{[\s\S]*?toParagraphs/.test(src), `${f} 导出了 toParagraphs`)
+    })
+
+    // 两个详情页都必须 require 本分包的 ./text（不能还指着主包）
+    ;['subpackages/course/courses/detail.js', 'subpackages/notice/detail.js'].forEach((f) => {
+        const src = stripComments(read(f))
+        ok(/require\('\.\/text'\)/.test(src), `${f} 用 require('./text') 引用分段工具`)
+        ok(/utils\/text/.test(src) === false, `${f} 不再引用主包 utils/text`)
     })
 }
 
