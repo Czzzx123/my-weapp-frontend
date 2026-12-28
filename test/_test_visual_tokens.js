@@ -2,7 +2,7 @@
 // 纯静态扫描，不开模拟器；沿用项目 _test_*.js 的 ok/eq 断言与退出码惯例。
 //
 // 说明：
-//   * 只扫描允许施工的 15 份 WXSS，miniprogram_npm / static 里的组件库样式不在范围。
+//   * 只扫描项目页面与组件的 WXSS，miniprogram_npm / static 里的组件库样式不在范围。
 //   * 所有 CSS 正则都先剥掉注释，避免「解释为什么不能写 display:block」这类
 //     工程警告文字被当成真实声明命中（否则会假阳性）。
 //   * 关于 #24405F 计数口径：phase2 §8-4 写作「index 3 处 + activity .hero 1 处」，
@@ -23,6 +23,7 @@ const FILES = [
     'pages/my/my.wxss',
     'pages/login/login.wxss',
     'subpackages/teach/schedule/schedule.wxss',
+    'subpackages/teach/reminder/reminder.wxss',
     'subpackages/teach/hours/hours.wxss',
     'subpackages/teach/records/records.wxss',
     'subpackages/teach/leave/leave.wxss',
@@ -183,7 +184,7 @@ console.log('\n④ 深墨蓝字面量仅 4 处 + 14 个非锚点引用点逐条�
         ['pages/activity/activity.wxss', '.section-bar', /display:\s*none/],
         ['pages/my/my.wxss', '.header', /var\(--wl-bg\)/],
         ['subpackages/teach/schedule/schedule.wxss', '.gate-btn', /var\(--wl-brand\)/],
-        ['subpackages/teach/schedule/schedule.wxss', '.notify-btn', /var\(--wl-brand\)/],
+        ['subpackages/teach/reminder/reminder.wxss', '.notify-btn', /var\(--wl-brand\)/],
         ['subpackages/teach/schedule/schedule.wxss', '.day-label-today', /var\(--wl-brand\)/],
         ['subpackages/teach/hours/hours.wxss', '.gate-btn', /var\(--wl-brand\)/],
         ['subpackages/teach/hours/hours.wxss', '.student-avatar', /var\(--wl-surface-2\)/],
@@ -409,7 +410,10 @@ console.log('\n⑫ 不改动契约 + git diff 范围')
     FILES.forEach((f) => {
         const head = git(`show HEAD:${f}`)
         if (!head) return
-        const missing = Array.from(classNameSet(head)).filter((c) => !classNameSet(read(f)).has(c))
+        // 课表页的提醒条拆成分包共用组件，仍然校验其样式类没有遗失。
+        const current = classNameSet(f === 'subpackages/teach/schedule/schedule.wxss'
+            ? read(f) + '\n' + read('subpackages/teach/reminder/reminder.wxss') : read(f))
+        const missing = Array.from(classNameSet(head)).filter((c) => !current.has(c))
         eq(missing, [], `⑫ ${f} 与 HEAD 相比 class 名零丢失`)
     })
     // 视觉优化是纯 WXSS 工程，节点结构必须一个都没动 —— 这条保持绝对。

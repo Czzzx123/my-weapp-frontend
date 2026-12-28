@@ -1,0 +1,9 @@
+<view class="notify-bar" wx:if="{{title}}">
+    <t-icon name="notification" size="34rpx" color="#335C8A" />
+    <view class="notify-text">
+        <text class="notify-title">{{title}}</text>
+        <text class="notify-sub">每次订阅，选中的每种提醒可收 1 条</text>
+        <text wx:if="{{result}}" class="notify-sub {{accepted ? 'confirmed' : ''}}">{{result}}</text>
+    </view>
+    <button class="notify-btn" disabled="{{busy}}" bindtap="onSubscribe" hover-class="pressed">{{busy ? '订阅中' : (accepted ? '再次订阅' : '订阅一次')}}</button>
+</view>

@@ -132,7 +132,18 @@ console.log('\n② 每个分包声明的页面，磁盘上四件套齐全')
         .filter((f) => exists(f.replace(/\.js$/, '.wxml')))
         .map((f) => f.replace(/\.js$/, ''))
 
-    const unregistered = diskPages.filter((p) => !registered.has(p))
+    // 分包内的自定义组件与页面都有 WXML。组件必须由页面引用，不能注册成页面。
+    const referenced = new Set()
+    for (const page of registered) {
+        const components = JSON.parse(read(page + '.json')).usingComponents || {}
+        for (const ref of Object.values(components)) {
+            if (ref.startsWith('.')) referenced.add(path.posix.join(path.posix.dirname(page), ref))
+        }
+    }
+    const unregistered = diskPages.filter((p) => {
+        if (registered.has(p)) return false
+        return !referenced.has(p) || !exists(p + '.json') || JSON.parse(read(p + '.json')).component !== true
+    })
     eq(unregistered, [], '磁盘上每个页面 js 都已注册（没有漏注册的孤儿页面）')
 }
 

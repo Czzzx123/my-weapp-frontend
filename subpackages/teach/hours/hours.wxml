@@ -35,6 +35,8 @@
             <text>有班级课时不足，建议尽快联系老师续费</text>
         </view>
 
+        <reminder-bar source="hours" />
+
         <!-- 一个孩子一组 -->
         <view class="student-block" wx:for="{{groups}}" wx:for-item="kid" wx:key="student_id">
 

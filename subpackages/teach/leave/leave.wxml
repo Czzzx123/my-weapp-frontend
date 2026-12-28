@@ -9,6 +9,18 @@
         <view class="gate-btn tapable" bindtap="gotoLogin">去登录</view>
     </view>
 
+    <block wx:elif="{{done}}">
+        <view class="done-tip card">
+            <t-icon name="check-circle" size="40rpx" color="#2F7A5B" />
+            <text>已提交请假</text>
+        </view>
+        <view class="rule-tip">
+            <text class="rule-text">老师可查看请假记录。这节课不扣课时，也不会再发上课提醒。</text>
+        </view>
+        <reminder-bar source="leave" />
+        <button class="submit-btn submit-wrap" bindtap="backToSchedule">返回课表</button>
+    </block>
+
     <block wx:else>
         <!-- 确认要请哪一节课。这一块不能省：
              家长从课表点进来时可能记错是哪天，先让他看到完整信息再提交，
@@ -60,12 +72,7 @@
             </view>
         </view>
 
-        <view wx:if="{{done}}" class="done-tip card">
-            <t-icon name="check-circle" size="40rpx" color="#2BB673" />
-            <text>已提交请假</text>
-        </view>
-
-        <view wx:else class="submit-wrap">
+        <view class="submit-wrap">
             <button class="submit-btn tapable {{submitting ? 'submit-busy' : ''}}"
                     bindtap="onSubmit"
                     disabled="{{submitting}}">

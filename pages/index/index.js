@@ -102,7 +102,7 @@ Page({
         //   先用自己的弹层说清价值，再调授权框，这是合规且有效的做法。
         subscribeVisible: false,
         // 模板 id 缓存：弹层点了才用，不用每次进页面都请求
-        _tmplIds: [],
+        reminders: [],
 
         // 课程横滑区（2026-12-01 加）
         //
@@ -409,15 +409,14 @@ Page({
 
         // 先问本地「该不该弹」，不该弹就完全不请求接口，
         // 省一次网络请求也避免无事发生
-        if (!subscribe.shouldPrompt()) return
+        var user = getApp().globalData.userInfo
+        if (!user || !user.childCount || !subscribe.shouldPrompt()) return
 
         request({ url: api.notify_config, showLoading: false, showError: false })
             .then(function (res) {
-                var ids = (res && res.tmpl_ids) || []
-                if (!ids.length && res && res.template_id) ids = [res.template_id]
-                if (!ids.length) return   // 后台没配模板，弹了也是白弹
-
-                that.setData({ _tmplIds: ids, subscribeVisible: true })
+                var reminders = subscribe.templates(res)
+                if (!reminders.length || getApp().globalData.userInfo !== user) return
+                that.setData({ reminders: reminders, subscribeVisible: true })
                 // 记一次「弹过了」—— 放在这里（真的显示了）而不是发起请求前，
                 // 否则请求失败也算次数，白白耗掉 3 次机会。
                 subscribe.markPrompted()
@@ -428,54 +427,15 @@ Page({
             })
     },
 
-    // 点了「开启提醒」。
-    //
-    // 这里**必须是同步调** requestRemind，中间不能有任何异步操作 ——
-    // 见 initSubscribe 的注释。
     onSubscribeAccept() {
-        var that = this
-        var ids = that.data._tmplIds
-        if (!ids || !ids.length) {
-            that.setData({ subscribeVisible: false })
-            return
-        }
-
-        // 注意：track 目前是纯同步的（utils/track.js 里 SEND=false），
-        // 所以它夹在点击和授权之间不会断掉手势栈。
-        // **哪天把埋点改成异步上报（await 或回调里再调授权），
-        // 这里的 requestRemind 就再也弹不出授权框了** ——
-        // 微信会返回 can only be invoked by user TAP gesture。
-        // 真要把埋点改成异步，必须把 track 挪到 requestRemind 之后。
-        track('feedback_action', { type: 'subscribe_request', page_id: 'index' })
-
-        subscribe.requestRemind(ids).then(function (r) {
-            that.setData({ subscribeVisible: false })
-
-            if (r.ok) {
-                track('feedback_action', { type: 'subscribe_accept', page_id: 'index' })
-                if (r.banned) {
-                    wx.showModal({
-                        title: '提醒部分开启',
-                        content: '有一类提醒暂时不可用，我们已经在处理。另一类可以正常收到。',
-                        confirmText: '知道了',
-                        confirmColor: '#2F6BED',
-                        showCancel: false
-                    })
-                    return
-                }
-                wx.showToast({ title: '开课和签到都会提醒你', icon: 'none' })
-                return
-            }
-
-            if (r.state === 'reject') {
-                track('feedback_action', { type: 'subscribe_reject', page_id: 'index' })
-                // 拒绝是正常选择。不追问、不二次弹窗 ——
-                // 但要把「随时能在课表页再开」说出来，否则他以后想开也找不到。
-                wx.showToast({ title: '已跳过，可在课表页随时开启', icon: 'none' })
-                return
-            }
-
-            wx.showToast({ title: r.msg || '开启失败，请稍后再试', icon: 'none' })
+        if (!this.data.subscribeVisible || this._submitting) return
+        this._submitting = true
+        subscribe.requestRemind(this.data.reminders).then((result) => {
+            this._submitting = false
+            if (result.state === 'busy') return
+            this.setData({ subscribeVisible: false })
+            track('feedback_action', { type: 'subscribe_' + result.state, page_id: 'index' })
+            wx.showToast({ title: result.msg, icon: 'none', duration: 2800 })
         })
     },
 

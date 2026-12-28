@@ -29,21 +29,7 @@
     </view>
 
     <block wx:else>
-        <!-- 授权条：只在后台配好模板后才出现，**且不因「已授权」而消失**。
-             一次性订阅的额度会被消耗掉，如果授权后就把入口藏起来，
-             家长额度用完后永远没办法再开 —— 那等于提醒功能只能用一次。
-             所以这里是常驻入口：授权过显示「已开启」，点一下仍然有效
-             （勾了「总是保持以上选择」时是静默的，不会打扰）。
-             文案不提「可收几条」：家长关心的是「会不会提醒我」，
-             讲额度机制只会让他觉得这功能没什么意义。 -->
-        <view wx:if="{{notifyEnabled}}" class="notify-bar tapable" bindtap="onNotifyTap">
-            <t-icon name="notification" size="34rpx" color="#2F6BED" />
-            <view class="notify-text">
-                <text class="notify-title">{{notifyState === 'accept' ? '上课提醒已开启' : '开启上课提醒'}}</text>
-                <text class="notify-sub">{{notifyState === 'accept' ? '想确保下次也能收到，可以再点一下' : '开课前提醒你，签到成功也通知你'}}</text>
-            </view>
-            <text class="notify-btn">{{notifyState === 'accept' ? '续上' : '开启'}}</text>
-        </view>
+        <reminder-bar source="schedule" />
 
         <!-- 停课提示：只标灰不解释，家长会以为页面坏了 -->
         <view wx:if="{{hasSuspended}}" class="suspend-tip">

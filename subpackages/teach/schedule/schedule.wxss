@@ -99,55 +99,6 @@ page {
     line-height: 1.5;
 }
 
-/* 上课提醒授权条。
-   用中性弱面而不是橙色警示色 —— 这是「可以开启的功能」，
-   不是「出了问题」，配色不该让家长紧张。 */
-.notify-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--wl-sp-2);
-    padding: 16rpx 24rpx;
-    margin-bottom: var(--wl-sp-3);
-    border-radius: var(--wl-r-s);
-    border: 1rpx solid var(--wl-border);
-    background-color: var(--wl-surface-2);
-}
-
-.notify-text {
-    flex: 1;
-    min-width: 0;
-}
-
-.notify-title {
-    display: block;
-    font-size: var(--wl-fs-sub);
-    font-weight: 500;
-    color: var(--wl-text-1);
-}
-
-.notify-sub {
-    display: block;
-    margin-top: 4rpx;
-    font-size: var(--wl-fs-cap);
-    color: var(--wl-text-2);
-    line-height: 1.4;
-}
-
-/* 行内主操作：≥64rpx 高 + 左右 16rpx 热区，实心底 + 白字 */
-.notify-btn {
-    flex-shrink: 0;
-    padding: 0 16rpx;
-    height: 64rpx;
-    line-height: 64rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand);
-    border: none;
-    color: #fff;
-    font-size: var(--wl-fs-cap);
-    font-weight: 500;
-    box-shadow: none;
-}
-
 /* ============ 一天一组 ============ */
 .day-group {
     margin-bottom: var(--wl-sp-6);

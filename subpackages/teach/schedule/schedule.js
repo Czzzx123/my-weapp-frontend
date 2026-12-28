@@ -6,7 +6,6 @@
 import api from '../../../config/settings'
 import request from '../../../utils/request'
 import { track } from '../../../utils/track'
-import subscribe from '../../../utils/subscribe'
 
 var WEEK = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
@@ -212,13 +211,7 @@ Page({
         // 混在一起会让家长以为孩子被退班了
         loadError: false,
         // 有无停课时段，用于顶部提示
-        hasSuspended: false,
-        // 订阅消息：模板 id 与是否可授权
-        notifyTmplIds: [],
-        notifyEnabled: false,
-        // 家长上次的选择，只用来决定文案。accept 之后额度可能已用掉，
-        // 所以不能理解成「已开启」。
-        notifyState: ''
+        hasSuspended: false
     },
 
     onLoad() {
@@ -232,7 +225,6 @@ Page({
         this.setData({ logged: logged })
         if (logged) {
             this.fetchSchedule()
-            this.loadNotifyConfig()
         } else {
             this.setData({ loading: false, groups: [] })
         }
@@ -291,89 +283,6 @@ Page({
 
     gotoLogin() {
         wx.navigateTo({ url: '/pages/login/login?from=schedule' })
-    },
-
-    // 取订阅消息模板 id。
-    // 模板 id 从后端下发，不写死在前端 —— 换模板只是改环境变量，不用发版。
-    loadNotifyConfig() {
-        var that = this
-        return request({ url: api.notify_config, showLoading: false, showError: false })
-            .then(function (res) {
-                // tmpl_ids 是后端拼好的完整列表（上课前提醒 + 签到通知）。
-                // 老版本后端没有这个字段，退回用单个 template_id 兜底，
-                // 免得后端先上线、前端还没更新时按钮消失。
-                var ids = (res && res.tmpl_ids) || []
-                if (!ids.length && res && res.template_id) ids = [res.template_id]
-
-                that.setData({
-                    notifyTmplIds: ids,
-                    notifyEnabled: !!(res && res.enabled),
-                    notifyState: subscribe.getLocalState()
-                })
-            })
-            .catch(function () {
-                // 拿不到配置就不显示按钮。失败静默处理 ——
-                // 「提醒」是附加功能，不该在课表页弹错误打断家长看课表。
-                that.setData({ notifyEnabled: false })
-            })
-    },
-
-    // 请家长授权上课提醒。
-    //
-    // 必须由用户点击触发（微信禁止自动弹）。
-    //
-    // 文案的取舍：不提「1 条」。家长看到「一次授权可收 1 条」会觉得
-    // 这功能没意义 —— 而实际上一个弹窗能勾两个模板、各自拿一条额度，
-    // 家长日常打开课表时还会再攒。说清「会收到什么」比解释额度机制有用。
-    onNotifyTap() {
-        var that = this
-        if (!that.data.notifyEnabled) return
-
-        track('feedback_action', { type: 'subscribe_request', page_id: 'schedule' })
-
-        subscribe.requestRemind(that.data.notifyTmplIds).then(function (r) {
-            that.setData({ notifyState: subscribe.getLocalState() })
-
-            if (r.ok) {
-                track('feedback_action', { type: 'subscribe_accept', page_id: 'schedule' })
-
-                if (r.banned) {
-                    // 部分模板被封禁：家长允许了，但有一条永远收不到。
-                    // 这里必须说出来 —— 否则线上表现是「开启了却只收到一半」，
-                    // 谁都不知道是模板被下架了。
-                    wx.showModal({
-                        title: '提醒部分开启',
-                        content: '有一类提醒暂时不可用，我们已经在处理。' +
-                                 '另一类通知可以正常收到。',
-                        confirmText: '知道了',
-                        confirmColor: '#2F6BED',
-                        showCancel: false
-                    })
-                    return
-                }
-
-                // 不提「可收 N 条」。家长要的是「会不会提醒我」，
-                // 讲额度机制只会让他觉得「给几条有什么意义」。
-                wx.showModal({
-                    title: '提醒已开启',
-                    content: '开课前会提醒你，孩子签到成功后也会通知你。' +
-                             '如果之后没收到，来这里再点一次就能恢复。',
-                    confirmText: '知道了',
-                    confirmColor: '#2F6BED',
-                    showCancel: false
-                })
-                return
-            }
-
-            if (r.state === 'reject') {
-                track('feedback_action', { type: 'subscribe_reject', page_id: 'schedule' })
-                // 拒绝是正常选择，不追问、不二次弹窗
-                wx.showToast({ title: '已取消，不影响查看课表', icon: 'none' })
-                return
-            }
-
-            wx.showToast({ title: r.msg || '开启失败，请稍后再试', icon: 'none' })
-        })
     },
 
     retry() {

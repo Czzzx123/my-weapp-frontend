@@ -1,5 +1,7 @@
 {
-    "usingComponents": {},
+    "usingComponents": {
+        "reminder-bar": "../reminder/reminder"
+    },
     "navigationBarTitleText": "上课记录",
     "enablePullDownRefresh": true
 }

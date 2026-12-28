@@ -48,6 +48,8 @@
             </view>
         </view>
 
+        <reminder-bar source="records" />
+
         <!-- 多个孩子才有筛选：一个孩子时切换栏是纯噪音 -->
         <scroll-view wx:if="{{students.length > 1}}" class="kids" scroll-x enable-flex>
             <view class="kid {{activeStudentId === '' ? 'kid-on' : ''}}"

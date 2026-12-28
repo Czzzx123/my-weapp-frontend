@@ -13,7 +13,7 @@
 //    点一下就行；想写详细再点输入框。
 // 3. **提交成功的反馈要说清「会发生什么」。**
 //    家长最担心的是「我请了假，老师知道吗？还会催我送孩子吗？」。
-//    所以成功弹窗明确说「老师那边看得到」「今天不会再提醒你」。
+//    所以成功页明确说「老师那边看得到」「今天不会再提醒你」。
 import api from '../../../config/settings'
 import request from '../../../utils/request'
 import { track } from '../../../utils/track'
@@ -76,7 +76,7 @@ Page({
 
     onSubmit() {
         var that = this
-        if (that.data.submitting) return
+        if (that.data.submitting || that.data.done) return
 
         if (!that.data.sessionId || !that.data.lessonDate || !that.data.studentId) {
             // 参数缺失基本只发生在「直接改 URL 进来」或页面被复用时。
@@ -104,20 +104,6 @@ Page({
         })
             .then(function (res) {
                 that.setData({ submitting: false, done: true })
-                wx.showModal({
-                    title: '已请假',
-                    // 说清两件事：老师看得到、不会再催。
-                    // 家长最担心的就是「请了假老师不知道」和「还来催我」。
-                    content: '老师那边已经看到了。这节课不会扣课时，' +
-                             '也不会再提醒你送孩子。如果孩子最后还是去了，' +
-                             '老师正常签到就行。',
-                    confirmText: '知道了',
-                    confirmColor: '#2F6BED',
-                    showCancel: false,
-                    success: function () {
-                        wx.navigateBack({ delta: 1 })
-                    }
-                })
                 return res
             })
             .catch(function (err) {
@@ -125,6 +111,10 @@ Page({
                 var msg = (err && err.msg) || '提交失败，请稍后再试'
                 wx.showToast({ title: msg, icon: 'none', duration: 2500 })
             })
+    },
+
+    backToSchedule() {
+        wx.navigateBack({ delta: 1 })
     },
 
     onShareAppMessage() {
