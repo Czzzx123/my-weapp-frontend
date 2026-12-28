@@ -5,96 +5,112 @@ page {
 }
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
 }
 
-/* ============ 门禁 / 空态 / 错误态（三态分开表达） ============ */
+/* ============ 门禁 / 空态 / 错误态（三态分开表达） ============
+   容器透明无框（挂了 .card 必须显式覆盖）+ 上下 48rpx 留白 */
 .gate,
 .state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 96rpx var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
     text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .gate-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-size: var(--wl-fs-sub);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .gate-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
+/* 主按钮：88rpx 实心 + 20rpx 圆角 + 白字 28rpx/500 */
 .gate-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-8);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
+    border: none;
     color: #fff;
     font-size: var(--wl-fs-body);
     font-weight: 500;
-    box-shadow: var(--wl-shadow-float);
+    box-shadow: none;
 }
 
 .state-text {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-body);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .state-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
+/* 次按钮：88rpx + 中性描边 + 深字（不用品牌色描边） */
 .state-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-6);
-    height: 68rpx;
-    line-height: 68rpx;
-    border-radius: var(--wl-r-pill);
-    border: 1rpx solid var(--wl-brand);
-    color: var(--wl-brand);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    border: 1rpx solid var(--wl-border);
+    background: transparent;
+    color: var(--wl-text-1);
     font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    box-shadow: none;
 }
 
-/* ============ 停课提示条 ============ */
+/* ============ 停课提示条（提示条统一件，警示级允许左 4rpx 语义色边） ============ */
 .suspend-tip {
     display: flex;
     align-items: center;
     gap: 10rpx;
-    padding: var(--wl-sp-2) var(--wl-sp-3);
+    padding: 16rpx 24rpx;
     margin-bottom: var(--wl-sp-3);
     border-radius: var(--wl-r-s);
-    background-color: #FFF8EC;
+    border: 1rpx solid var(--wl-border);
+    border-left: 4rpx solid var(--wl-warning);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-cap);
-    color: #B5791A;
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 /* 上课提醒授权条。
-   用品牌蓝底而不是橙色警示色 —— 这是「可以开启的功能」，
+   用中性弱面而不是橙色警示色 —— 这是「可以开启的功能」，
    不是「出了问题」，配色不该让家长紧张。 */
 .notify-bar {
     display: flex;
     align-items: center;
     gap: var(--wl-sp-2);
-    padding: var(--wl-sp-3);
+    padding: 16rpx 24rpx;
     margin-bottom: var(--wl-sp-3);
-    border-radius: var(--wl-r-m);
-    background-color: var(--wl-brand-bg);
+    border-radius: var(--wl-r-s);
+    border: 1rpx solid var(--wl-border);
+    background-color: var(--wl-surface-2);
 }
 
 .notify-text {
@@ -105,33 +121,36 @@ page {
 .notify-title {
     display: block;
     font-size: var(--wl-fs-sub);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .notify-sub {
     display: block;
     margin-top: 4rpx;
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
     color: var(--wl-text-2);
     line-height: 1.4;
 }
 
+/* 行内主操作：≥64rpx 高 + 左右 16rpx 热区，实心底 + 白字 */
 .notify-btn {
     flex-shrink: 0;
-    padding: 0 var(--wl-sp-3);
-    height: 56rpx;
-    line-height: 56rpx;
+    padding: 0 16rpx;
+    height: 64rpx;
+    line-height: 64rpx;
     border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    background: var(--wl-brand);
+    border: none;
     color: #fff;
     font-size: var(--wl-fs-cap);
     font-weight: 500;
+    box-shadow: none;
 }
 
 /* ============ 一天一组 ============ */
 .day-group {
-    margin-bottom: var(--wl-sp-4);
+    margin-bottom: var(--wl-sp-6);
 }
 
 .day-head {
@@ -150,14 +169,15 @@ page {
 
 .day-date-num {
     font-size: var(--wl-fs-h2);
-    font-weight: 700;
+    font-weight: 500;
     color: var(--wl-text-1);
     letter-spacing: 0.5rpx;
+    font-variant-numeric: tabular-nums;
 }
 
 .day-date-week {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 .day-date-today .day-date-num {
@@ -168,19 +188,22 @@ page {
     color: var(--wl-brand);
 }
 
-/* 「今天」用胶囊高亮，其余是普通灰字 */
+/* 「今天」用中性 chip 高亮，其余是普通灰字；取消胶囊 */
 .day-label {
     margin-left: var(--wl-sp-2);
-    padding: 2rpx 14rpx;
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-pill);
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
-    background-color: transparent;
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
 }
 
+/* 状态 chip：实心底 + 白字 */
 .day-label-today {
     color: #fff;
-    background: var(--wl-brand-gradient);
+    background: var(--wl-brand);
+    border-color: var(--wl-brand);
     font-weight: 500;
 }
 
@@ -192,21 +215,34 @@ page {
 }
 
 .day-count {
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
-/* ============ 课卡 ============ */
+/* ============ 课卡（面：裁决②） ============ */
 .lesson-card {
     display: flex;
     padding: 0;
     overflow: hidden;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
+    margin-bottom: var(--wl-sp-2);
 }
 
+/* 停课不是错误，是状态。去掉父级 opacity，改对文字单独降色，
+   tag 保持满对比（父级淡下去会连状态标签一起看不清）。 */
 .lesson-suspended {
-    background-color: #FAFBFC;
-    /* 停课不是错误，是状态。用降饱和而不是划掉，划掉像「已完成」 */
-    opacity: 0.62;
+    background-color: var(--wl-surface-2);
+}
+
+.lesson-suspended .lesson-class,
+.lesson-suspended .lesson-course,
+.lesson-suspended .meta-item,
+.lesson-suspended .student-row {
+    color: var(--wl-text-2);
 }
 
 /* 左侧时间轴：开始时间 / 竖线 / 结束时间 */
@@ -218,16 +254,16 @@ page {
     width: 132rpx;
     flex-shrink: 0;
     padding: var(--wl-sp-3) 0;
-    background-color: var(--wl-brand-bg);
+    background-color: var(--wl-surface-2);
 }
 
 .lesson-suspended .lesson-time {
-    background-color: #F0F2F5;
+    background-color: var(--wl-surface-2);
 }
 
 .time-start {
     font-size: var(--wl-fs-body);
-    font-weight: 700;
+    font-weight: 500;
     color: var(--wl-brand);
     font-variant-numeric: tabular-nums;
 }
@@ -236,7 +272,7 @@ page {
     width: 2rpx;
     height: 28rpx;
     margin: 6rpx 0;
-    background-color: rgba(47, 107, 237, 0.28);
+    background-color: var(--wl-border);
 }
 
 .time-end {
@@ -247,7 +283,7 @@ page {
 
 .lesson-suspended .time-start,
 .lesson-suspended .time-end {
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 .lesson-suspended .time-line {
@@ -258,7 +294,7 @@ page {
 .lesson-body {
     flex: 1;
     min-width: 0;
-    padding: var(--wl-sp-3);
+    padding: 28rpx 32rpx;
 }
 
 .lesson-top {
@@ -272,7 +308,7 @@ page {
     flex: 1;
     min-width: 0;
     font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -289,16 +325,21 @@ page {
     white-space: nowrap;
 }
 
+/* 非状态 tag：中性弱面 + 描边 + 深字 */
 .tag {
     flex-shrink: 0;
-    padding: 2rpx 12rpx;
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-s);
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 .tag-suspended {
-    background-color: #F0F2F5;
-    color: var(--wl-text-3);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 .lesson-meta {
@@ -314,9 +355,10 @@ page {
     align-items: center;
     gap: 6rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
+/* 代课：提示条同款 + 左侧语义色边 */
 .substitute {
     display: flex;
     align-items: center;
@@ -324,9 +366,11 @@ page {
     margin-top: var(--wl-sp-2);
     padding: 8rpx 14rpx;
     border-radius: var(--wl-r-s);
-    background-color: var(--wl-accent-bg);
+    border: 1rpx solid var(--wl-border);
+    border-left: 4rpx solid var(--wl-accent);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-cap);
-    color: #C4701F;
+    color: var(--wl-text-2);
 }
 
 .student-row {
@@ -335,7 +379,7 @@ page {
     gap: 8rpx;
     margin-top: 10rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 /* ============ 请假入口 ============ */
@@ -350,22 +394,24 @@ page {
     display: flex;
     align-items: center;
     gap: 6rpx;
-    padding: 0 20rpx;
-    height: 56rpx;
-    line-height: 56rpx;
+    padding: 0 16rpx;
+    height: 64rpx;
+    line-height: 64rpx;
     border-radius: var(--wl-r-pill);
-    /* 用浅底而不是描边：卡片里已经有一条时间轴和多种标签，
+    /* 用中性弱面 + 描边：卡片里已经有一条时间轴和多种标签，
        再加深色描边会让整张卡显得很花。 */
-    background-color: var(--wl-brand-bg);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-brand);
+    color: var(--wl-text-1);
 }
 
-/* 已请假：换成橙色，与「已请假」标签同色系。
+/* 已请假：实心底 + 白字（禁止浅底 + 橙字）。
    保持蓝色的话家长会以为还没请、想再点一次。 */
 .leave-btn-done {
-    background-color: var(--wl-accent-bg);
-    color: #C4701F;
+    background-color: var(--wl-accent);
+    border-color: var(--wl-accent);
+    color: #ffffff;
 }
 
 .leave-badge {
@@ -374,14 +420,19 @@ page {
     gap: 6rpx;
     margin-top: var(--wl-sp-2);
     font-size: var(--wl-fs-cap);
-    color: #C4701F;
+    color: var(--wl-accent);
 }
 
 /* ============ 底部说明 ============ */
 .foot-tip {
-    padding: var(--wl-sp-2) var(--wl-sp-3) var(--wl-sp-4);
+    padding: 24rpx 32rpx 48rpx;
     text-align: center;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.6;
+}
+
+/* wxml:71 有 hover-class="tapable-hover"，本页原先缺定义，补齐 */
+.tapable-hover {
+    opacity: 0.82;
 }

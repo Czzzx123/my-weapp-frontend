@@ -5,17 +5,19 @@ page {
 /* 复用 app.wxss：.card / .section-header / .section-bar / .section-title / .section-more / .tapable / .safe-bottom */
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
 }
 
-/* ============ Banner ============ */
+/* ============ Banner（深色锚点 #1：纯色深墨蓝，无渐变无发光） ============ */
 .banner-swiper {
     height: 320rpx;
     border-radius: var(--wl-r-m);
+    border: 1rpx solid var(--wl-border);
+    background-color: var(--wl-surface);
     overflow: hidden;
-    box-shadow: var(--wl-shadow-card);
+    box-shadow: none;
 }
 
 .banner-img {
@@ -23,7 +25,7 @@ page {
     height: 100%;
 }
 
-/* 渐变文案 Banner */
+/* 深色锚点 Banner：三类名保留，统一纯色深墨蓝 */
 .banner-card {
     position: relative;
     display: flex;
@@ -35,15 +37,15 @@ page {
 }
 
 .banner-blue {
-    background: linear-gradient(135deg, #6BA1FF 0%, #2F6BED 100%);
+    background: #24405F;
 }
 
 .banner-mint {
-    background: linear-gradient(135deg, #4ED3A0 0%, #2BB673 100%);
+    background: #24405F;
 }
 
 .banner-purple {
-    background: linear-gradient(135deg, #9A8CFF 0%, #7B61FF 100%);
+    background: #24405F;
 }
 
 .banner-text {
@@ -54,19 +56,19 @@ page {
 
 .banner-tag {
     align-self: flex-start;
-    padding: 4rpx 18rpx;
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-s);
     background-color: rgba(255, 255, 255, 0.22);
     color: #ffffff;
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
 }
 
 .banner-title {
     margin-top: var(--wl-sp-2);
-    font-size: 40rpx;
-    font-weight: 700;
+    font-size: var(--wl-fs-h2);
+    font-weight: 500;
     color: #ffffff;
-    letter-spacing: 1rpx;
+    letter-spacing: 0;
 }
 
 .banner-sub {
@@ -75,8 +77,9 @@ page {
     color: rgba(255, 255, 255, 0.88);
 }
 
-/* 装饰圆 */
+/* 装饰圆：全站停用（display:none，节点仍在，不删规则） */
 .deco-circle {
+    display: none;
     position: absolute;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.14);
@@ -96,15 +99,18 @@ page {
     bottom: -50rpx;
 }
 
-/* ============ 公告通知卡 ============ */
+/* ============ 公告通知卡（面） ============ */
 .notice-card {
     display: flex;
     /* 从 center 改成 flex-start：卡片现在是「标题 + 两行摘要」，
        声音图标和关闭按钮要对齐第一行，居中对齐会让图标浮在两行中间。 */
     align-items: flex-start;
     margin-top: var(--wl-sp-3);
-    padding: var(--wl-sp-2) var(--wl-sp-3);
-    background: linear-gradient(135deg, #EAF1FF 0%, #F5F8FF 100%);
+    padding: 28rpx 32rpx;
+    background-color: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
 /* 图标与标题首行对齐：图标 36rpx、标题行高 1.4 * 28rpx ≈ 39rpx，
@@ -130,7 +136,7 @@ page {
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     line-height: 1.4;
 }
@@ -151,21 +157,31 @@ page {
     color: var(--wl-text-2);
 }
 
+/* 点击区放大到 88×88，用负 margin 抵消外框，排版位置不变 */
 .notice-close {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44rpx;
-    height: 44rpx;
+    width: 88rpx;
+    height: 88rpx;
+    margin: -22rpx;
     flex-shrink: 0;
 }
 
-/* ============ 上课日常 ============ */
-/* 卡片本身不留内边距，让通栏图能贴到卡片左右边缘（圆角由 .card 的 overflow 处理）。
-   内边距下沉到 .daily-inner，图片和文字各管各的。 */
+/* ============ 上课日常（流形态） ============ */
+/* 卡片本身不留内边距，让通栏图能贴到卡片左右边缘。
+   上课日常是「流」：无框、无圆角、透明，靠底部 1rpx 分隔线分段，
+   不再需要 .card 的圆角裁剪；内边距下沉到 .daily-inner，图片和文字各管各的。 */
 .daily-card {
     padding: 0;
-    overflow: hidden;
+    margin-top: var(--wl-sp-6);
+    margin-bottom: 0;
+    overflow: visible;
+    background: transparent;
+    border: none;
+    border-bottom: 1rpx solid var(--wl-divider);
+    border-radius: 0;
+    box-shadow: none;
 }
 
 /* 通栏图：固定高度裁切，图再高也不撑破卡片节奏 */
@@ -173,12 +189,12 @@ page {
     display: block;
     width: 100%;
     height: 340rpx;
-    background-color: var(--wl-divider);
+    background-color: var(--wl-surface-2);
 }
 
 /* 有图时，标题区与图片之间留出呼吸；无图时靠自身 padding 撑开 */
 .daily-inner {
-    padding: var(--wl-sp-3) var(--wl-sp-3) 0;
+    padding: 28rpx 0;
 }
 
 /* 卡片头：标题 + 日期 */
@@ -189,32 +205,36 @@ page {
 }
 
 .card-title {
-    font-size: 30rpx;
-    font-weight: 600;
+    font-size: var(--wl-fs-body);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
+/* 中性 tag：透明底 + 描边 + 次级字，不再用四套彩虹浅底 */
 .course-tag {
     display: inline-flex;
     padding: 4rpx 16rpx;
     border-radius: var(--wl-r-s);
+    border: 1rpx solid var(--wl-border);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-cap);
-    font-weight: 500;
+    font-weight: 400;
+    color: var(--wl-text-2);
 }
 
 .course-blue {
-    background-color: var(--wl-brand-bg);
-    color: var(--wl-brand);
+    background-color: var(--wl-surface-2);
+    color: var(--wl-text-2);
 }
 
 .course-mint {
-    background-color: #E8F8F1;
-    color: var(--wl-success);
+    background-color: var(--wl-surface-2);
+    color: var(--wl-text-2);
 }
 
 .course-purple {
-    background-color: #F1EDFF;
-    color: #7B61FF;
+    background-color: var(--wl-surface-2);
+    color: var(--wl-text-2);
 }
 
 .card-date {
@@ -222,7 +242,7 @@ page {
     align-items: center;
     flex-shrink: 0;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 .card-date text {
@@ -237,6 +257,7 @@ page {
 .card-content {
     padding: var(--wl-sp-2) 0 var(--wl-sp-3);
     font-size: var(--wl-fs-body);
+    font-weight: 400;
     color: var(--wl-text-2);
     line-height: 1.6;
     display: -webkit-box;
@@ -245,7 +266,7 @@ page {
     overflow: hidden;
 }
 
-/* 操作区 */
+/* 操作区：border-top 是操作区唯一上边界，必须保留 */
 .card-footer {
     display: flex;
     align-items: center;
@@ -263,7 +284,8 @@ page {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--wl-sp-3) 0;
+    min-height: 88rpx;
+    padding: 28rpx 0;
 }
 
 .action text {
@@ -291,19 +313,25 @@ page {
     border: none;
 }
 
-/* ============ 空状态 ============ */
+/* ============ 空状态（透明无框统一件） ============ */
 .daily-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: var(--wl-sp-8) var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .daily-empty-text {
     margin-top: var(--wl-sp-2);
     font-size: var(--wl-fs-sub);
-    color: var(--wl-text-3);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 /* ============================================================
@@ -329,11 +357,13 @@ page {
 .sub-sheet {
     width: 100%;
     background: #ffffff;
-    border-radius: 32rpx 32rpx 0 0;
+    border: 1rpx solid var(--wl-border);
+    border-radius: 20rpx 20rpx 0 0;
     padding: var(--wl-sp-4) var(--wl-sp-4) calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    box-shadow: none;
     animation: sub-rise 0.22s ease-out;
 }
 
@@ -342,11 +372,12 @@ page {
     to { transform: translateY(0); }
 }
 
+/* 去彩色圆底：改用中性弱面，图标颜色仍由 WXML 内联样式决定 */
 .sub-icon {
     width: 96rpx;
     height: 96rpx;
-    border-radius: 48rpx;
-    background: #EAF1FF;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-surface-2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -354,7 +385,7 @@ page {
 }
 
 .sub-title {
-    font-size: 36rpx;
+    font-size: var(--wl-fs-h1);
     font-weight: 500;
     color: var(--wl-text-1);
     text-align: center;
@@ -362,7 +393,7 @@ page {
 }
 
 .sub-desc {
-    font-size: 26rpx;
+    font-size: var(--wl-fs-sub);
     color: var(--wl-text-2);
     text-align: center;
     line-height: 1.6;
@@ -370,9 +401,10 @@ page {
 }
 
 .sub-list {
-    background: #F5F8FF;
-    border-radius: 16rpx;
-    padding: var(--wl-sp-3);
+    background: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-s);
+    padding: 28rpx 32rpx;
     margin-bottom: var(--wl-sp-4);
 }
 
@@ -390,26 +422,29 @@ page {
 .sub-dot {
     width: 10rpx;
     height: 10rpx;
-    border-radius: 5rpx;
-    background: #2F6BED;
+    border-radius: 50%;
+    background: var(--wl-brand);
     margin-right: var(--wl-sp-2);
     flex-shrink: 0;
 }
 
 .sub-item-text {
-    font-size: 27rpx;
+    font-size: var(--wl-fs-sub);
     color: var(--wl-text-1);
     line-height: 1.5;
 }
 
+/* 主按钮：88rpx 实心 + 白字 28rpx/500 + 20rpx 圆角，无渐变无阴影 */
 .sub-accept {
     width: 100%;
     height: 88rpx;
-    border-radius: 44rpx;
-    background: #2F6BED;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
+    border: none;
     color: #ffffff;
-    font-size: 30rpx;
+    font-size: var(--wl-fs-body);
     font-weight: 500;
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -417,7 +452,7 @@ page {
 
 .sub-later {
     text-align: center;
-    font-size: 27rpx;
+    font-size: var(--wl-fs-sub);
     color: var(--wl-text-2);
     padding: var(--wl-sp-3) 0 var(--wl-sp-1);
 }
@@ -427,7 +462,7 @@ page {
    那会让他以后想开也开不了（微信记着拒绝状态）。 */
 .sub-mute {
     text-align: center;
-    font-size: 24rpx;
+    font-size: var(--wl-fs-cap);
     color: var(--wl-text-3);
     padding: var(--wl-sp-1) 0;
 }
@@ -437,18 +472,24 @@ page {
    ============================================================ */
 
 /* 首屏加载占位：比空状态轻，不能占满一屏 ——
-   接口通常几百毫秒就回来，占满一屏会闪得很难看 */
+   接口通常几百毫秒就回来，占满一屏会闪得很难看。
+   挂了 .card，必须显式覆盖为透明无框，否则会残留一张白卡 */
 .daily-loading {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--wl-sp-6) 0;
+    padding: 48rpx 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin-bottom: 0;
 }
 
 .daily-loading-text {
     margin-left: var(--wl-sp-2);
     font-size: var(--wl-fs-sub);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 /* 呼吸点：用缩放动画暗示「还在动」。
@@ -483,7 +524,7 @@ page {
 
 .daily-foot-text {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 /* 「已经到底啦」两侧加短线，视觉上收束列表，
@@ -514,11 +555,12 @@ page {
 /* 负 margin 把滚动区拉通到屏幕边缘，让卡片能贴边滑出去 ——
    这是横滑列表看起来「还有内容」的关键线索。
    不这么做的话，最后一张卡右边会留一条白，像是已经到底了。
-   父容器 .page 有 padding，所以要用负值抵消。 */
+   父容器 .page 有 padding，所以要用负值抵消（页面 padding 32rpx，
+   负 margin 必须也是 -32rpx，两者必须严格相等）。 */
 .course-scroll {
     width: auto;
-    margin: 0 calc(-1 * var(--wl-sp-3));
-    padding: 0 var(--wl-sp-3);
+    margin: 0 -32rpx;
+    padding: 0 32rpx;
     white-space: nowrap;
     box-sizing: border-box;
 }
@@ -534,11 +576,12 @@ page {
        但那样卡片内的文字也要显式给字号 —— 这里的文字都已显式指定，
        所以安全。 */
     font-size: 0;
-    /* 卡片自身有圆角和阴影，需要 overflow 裁掉封面的直角 */
+    /* 卡片自身有圆角和描边，需要 overflow 裁掉封面的直角 */
     border-radius: var(--wl-r-m);
     overflow: hidden;
     background-color: var(--wl-surface);
-    box-shadow: var(--wl-shadow-card);
+    border: 1rpx solid var(--wl-border);
+    box-shadow: none;
 }
 
 /* 最后一张不要右边距，否则滑到底会多出一段空白 */
@@ -549,7 +592,7 @@ page {
 .course-cover {
     width: 100%;
     height: 158rpx;
-    background-color: var(--wl-divider);
+    background-color: var(--wl-surface-2);
     flex: 0 0 auto;
 }
 
@@ -567,34 +610,36 @@ page {
     justify-content: center;
 }
 
+/* 四套 tone 收敛为同明度中性 4 档（类名一个不删，toneOf() 哈希依赖） */
 .tone-blue {
-    background: linear-gradient(135deg, #6BA1FF 0%, #2F6BED 100%);
+    background: #F2F3F1;
 }
 
 .tone-mint {
-    background: linear-gradient(135deg, #6FD9AE 0%, #2BB673 100%);
+    background: #EDEEEB;
 }
 
 .tone-purple {
-    background: linear-gradient(135deg, #A88BFF 0%, #7B61FF 100%);
+    background: #E8EAE6;
 }
 
 .tone-amber {
-    background: linear-gradient(135deg, #FFC07D 0%, #FF9A4D 100%);
+    background: #E3E5E1;
 }
 
+/* 首字从白字改深色（tone 变浅底后白字会消失） */
 .course-initial {
-    font-size: 56rpx;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
-    letter-spacing: 2rpx;
+    font-size: 40rpx;
+    font-weight: 400;
+    color: var(--wl-text-2);
+    letter-spacing: 0;
     line-height: 1;
 }
 
 .course-name {
     padding: var(--wl-sp-2) var(--wl-sp-2) 0;
     font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     line-height: 1.35;
     /* 横滑卡宽度只有 280rpx，长课名必须截断，否则会把卡片撑高
@@ -608,8 +653,8 @@ page {
 
 .course-summary {
     padding: 6rpx var(--wl-sp-2) 0;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.5;
     /* **必须显式写 white-space: normal。**
        父级 .course-scroll 为了横滑设了 nowrap，这个属性会被子元素继承；
@@ -626,7 +671,7 @@ page {
 
 .course-meta {
     padding: var(--wl-sp-1) var(--wl-sp-2) var(--wl-sp-2);
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
     color: var(--wl-brand);
     line-height: 1.4;
 }

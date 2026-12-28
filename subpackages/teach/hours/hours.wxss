@@ -5,82 +5,95 @@ page {
 }
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
 }
 
-/* ============ 门禁 / 空态 / 错误态 ============ */
+/* ============ 门禁 / 空态 / 错误态 ============
+   容器透明无框（挂了 .card 必须显式覆盖）+ 上下 48rpx 留白 */
 .gate,
 .state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 96rpx var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
     text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .gate-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-size: var(--wl-fs-sub);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .gate-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 .gate-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-8);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
+    border: none;
     color: #fff;
     font-size: var(--wl-fs-body);
     font-weight: 500;
-    box-shadow: var(--wl-shadow-float);
+    box-shadow: none;
 }
 
 .state-text {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-body);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .state-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 .state-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-6);
-    height: 68rpx;
-    line-height: 68rpx;
-    border-radius: var(--wl-r-pill);
-    border: 1rpx solid var(--wl-brand);
-    color: var(--wl-brand);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    border: 1rpx solid var(--wl-border);
+    background: transparent;
+    color: var(--wl-text-1);
     font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    box-shadow: none;
 }
 
-/* ============ 课时紧张提示条 ============ */
+/* ============ 课时紧张提示条（提示条统一件） ============ */
 .warn-tip {
     display: flex;
     align-items: center;
     gap: 10rpx;
-    padding: var(--wl-sp-2) var(--wl-sp-3);
+    padding: 16rpx 24rpx;
     margin-bottom: var(--wl-sp-3);
     border-radius: var(--wl-r-s);
-    background-color: #FFF8EC;
+    border: 1rpx solid var(--wl-border);
+    border-left: 4rpx solid var(--wl-warning);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-cap);
-    color: #B5791A;
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
@@ -96,6 +109,7 @@ page {
     padding: 0 4rpx var(--wl-sp-2);
 }
 
+/* 渐变圆改中性弱面 + 深字（图标色不动，形状仍为正圆头像） */
 .student-avatar {
     display: flex;
     align-items: center;
@@ -103,40 +117,55 @@ page {
     width: 52rpx;
     height: 52rpx;
     border-radius: 50%;
-    background: var(--wl-brand-gradient);
-    color: #fff;
+    background: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-1);
     font-size: var(--wl-fs-sub);
-    font-weight: 600;
+    font-weight: 400;
     flex-shrink: 0;
 }
 
 .student-name {
     font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .student-sum {
     margin-left: auto;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
-/* ============ 课时卡 ============ */
+/* ============ 课时卡（面：裁决②） ============ */
 .hour-card {
     position: relative;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
+    margin-bottom: var(--wl-sp-2);
 }
 
 .hour-card-warn {
     /* 左侧一条红边而不是整卡变红：整卡变红像「出错了」，
-       而课时不足是提示不是错误 */
+       而课时不足是提示不是错误。保留 6rpx 位置/形状信号。 */
     border-left: 6rpx solid var(--wl-error);
-    padding-left: calc(var(--wl-sp-3) - 6rpx);
+    padding-left: 26rpx;
 }
 
+/* 去掉父级 opacity，改对文字单独降色，tag 保持满对比 */
 .hour-card-inactive {
-    background-color: #FAFBFC;
-    opacity: 0.72;
+    background-color: var(--wl-surface-2);
+}
+
+.hour-card-inactive .hour-class,
+.hour-card-inactive .hour-course,
+.hour-card-inactive .num-unit,
+.hour-card-inactive .num-label,
+.hour-card-inactive .num-total {
+    color: var(--wl-text-2);
 }
 
 .hour-top {
@@ -154,7 +183,7 @@ page {
 .hour-class {
     display: block;
     font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -165,22 +194,27 @@ page {
     display: block;
     margin-top: 4rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* 非状态 tag：中性弱面 + 描边 + 深字 */
 .tag {
     flex-shrink: 0;
-    padding: 2rpx 12rpx;
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-s);
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 .tag-inactive {
-    background-color: #F0F2F5;
-    color: var(--wl-text-3);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 /* 数字区：剩余是主角 */
@@ -198,10 +232,11 @@ page {
     gap: 4rpx;
 }
 
+/* Display 唯一例外：52rpx / 500 / 深字 + tabular-nums */
 .num-big {
-    font-size: 64rpx;
-    font-weight: 700;
-    color: var(--wl-brand);
+    font-size: 52rpx;
+    font-weight: 500;
+    color: var(--wl-text-1);
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
@@ -213,65 +248,68 @@ page {
 .num-unit {
     font-size: var(--wl-fs-cap);
     color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
 .num-label {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     /* 和单位一样给个微小基线偏移，视觉上与「课时」同层，
-       不与 64rpx 的大数字抢基线 */
+       不与 52rpx 的大数字抢基线 */
     align-self: baseline;
     padding-bottom: 6rpx;
+    font-variant-numeric: tabular-nums;
 }
 
 .num-total {
     margin-left: auto;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     font-variant-numeric: tabular-nums;
 }
 
-/* 进度条 */
+/* 进度条：底 8rpx，填充纯色，transition 保留 */
 .bar-track {
-    height: 12rpx;
+    height: 8rpx;
     margin-top: var(--wl-sp-3);
     border-radius: var(--wl-r-pill);
-    background-color: var(--wl-divider);
+    background-color: #E9EBE7;
     overflow: hidden;
 }
 
 .bar-fill {
     height: 100%;
     border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    background: var(--wl-brand);
     /* 宽度变化做个过渡，下拉刷新时不会「跳」一下 */
     transition: width 0.35s ease;
 }
 
 .bar-fill-warn {
-    background: linear-gradient(135deg, #FF9A85 0%, #F5544B 100%);
+    background: var(--wl-error);
 }
 
-/* 提示行 */
+/* 提示行（提示条统一件，警示级左 4rpx 语义色边） */
 .hour-tip {
     display: flex;
     align-items: center;
     gap: 8rpx;
     margin-top: var(--wl-sp-2);
     padding: 10rpx 16rpx;
+    border: 1rpx solid var(--wl-border);
     border-radius: var(--wl-r-s);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 .tip-danger {
-    background-color: #FEEDEC;
-    color: #C43A32;
+    border-left: 4rpx solid var(--wl-error);
 }
 
 .tip-warn {
-    background-color: var(--wl-accent-bg);
-    color: #C4701F;
+    border-left: 4rpx solid var(--wl-accent);
 }
 
 /* 「查看上课记录」入口：右对齐小字，不抢课时数字的主角地位 */
@@ -289,9 +327,14 @@ page {
 
 /* ============ 底部说明 ============ */
 .foot-tip {
-    padding: var(--wl-sp-2) var(--wl-sp-3) var(--wl-sp-4);
+    padding: 24rpx 32rpx 48rpx;
     text-align: center;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.6;
+}
+
+/* 本页原先缺 .tapable-hover 定义，补齐 */
+.tapable-hover {
+    opacity: 0.82;
 }

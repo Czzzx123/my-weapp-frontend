@@ -5,78 +5,93 @@ page {
 }
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
 }
 
-/* ============ 门禁 / 空态 / 错误态 ============ */
+/* ============ 门禁 / 空态 / 错误态 ============
+   容器透明无框（挂了 .card 必须显式覆盖）+ 上下 48rpx 留白 */
 .gate,
 .state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 96rpx var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
     text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .gate-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-size: var(--wl-fs-sub);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .gate-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 .gate-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-8);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
+    border: none;
     color: #fff;
     font-size: var(--wl-fs-body);
     font-weight: 500;
-    box-shadow: var(--wl-shadow-float);
+    box-shadow: none;
 }
 
 .state-text {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-body);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .state-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 .state-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-6);
-    height: 68rpx;
-    line-height: 68rpx;
-    border-radius: var(--wl-r-pill);
-    border: 1rpx solid var(--wl-brand);
-    color: var(--wl-brand);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    border: 1rpx solid var(--wl-border);
+    background: transparent;
+    color: var(--wl-text-1);
     font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    box-shadow: none;
 }
 
-/* ============ 顶部统计 ============ */
+/* ============ 顶部统计（面） ============ */
 .sum {
     display: flex;
     align-items: center;
-    padding: var(--wl-sp-3);
-    margin-bottom: var(--wl-sp-3);
+    padding: 28rpx 32rpx;
+    margin-bottom: var(--wl-sp-2);
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
 .sum-item {
@@ -88,17 +103,17 @@ page {
 }
 
 .sum-num {
-    font-size: 44rpx;
-    font-weight: 700;
-    color: var(--wl-brand);
+    font-size: var(--wl-fs-h2);
+    font-weight: 500;
+    color: var(--wl-text-1);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }
 
 .sum-label {
     margin-top: 6rpx;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
 }
 
 .sum-line {
@@ -120,7 +135,7 @@ page {
     color: var(--wl-text-2);
 }
 
-/* ============ 孩子筛选 ============ */
+/* ============ 孩子筛选（中性 chip + 选中形状信号） ============ */
 .kids {
     display: flex;
     white-space: nowrap;
@@ -129,12 +144,12 @@ page {
 
 .kid {
     display: inline-block;
-    padding: 0 var(--wl-sp-3);
-    height: 60rpx;
-    line-height: 60rpx;
+    padding: 0 24rpx;
+    height: 64rpx;
+    line-height: 64rpx;
     margin-right: var(--wl-sp-2);
     border-radius: var(--wl-r-pill);
-    background-color: var(--wl-surface);
+    background-color: var(--wl-surface-2);
     border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-sub);
     color: var(--wl-text-2);
@@ -142,9 +157,10 @@ page {
 }
 
 .kid-on {
-    background-color: var(--wl-brand-bg);
-    border-color: var(--wl-brand);
-    color: var(--wl-brand);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    border-bottom: 2rpx solid var(--wl-brand);
+    color: var(--wl-text-1);
     font-weight: 500;
 }
 
@@ -160,28 +176,41 @@ page {
     padding: 0 4rpx var(--wl-sp-2);
 }
 
+/* 与 schedule 的 .day-label（chip）同名不同义：这里是日期大标题 */
 .day-label {
     font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .day-sub {
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
-/* ============ 一条记录 ============ */
+/* ============ 一条记录（面：裁决②） ============ */
 .rec {
     display: flex;
     align-items: center;
     gap: var(--wl-sp-3);
-    padding: var(--wl-sp-3);
+    padding: 28rpx 32rpx;
+    margin-bottom: var(--wl-sp-2);
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
+/* 去掉父级 opacity，改对文字单独降色，tag 保持满对比 */
 .rec-revoked {
-    background-color: #FAFBFC;
-    opacity: 0.7;
+    background-color: var(--wl-surface-2);
+}
+
+.rec-revoked .rec-class,
+.rec-revoked .rec-course,
+.rec-revoked .rec-time {
+    color: var(--wl-text-2);
 }
 
 .rec-left {
@@ -194,7 +223,7 @@ page {
 
 .rec-time {
     font-size: var(--wl-fs-sub);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     font-variant-numeric: tabular-nums;
 }
@@ -205,7 +234,8 @@ page {
     margin-top: 6rpx;
     padding: 0 10rpx;
     border-radius: var(--wl-r-s);
-    background-color: var(--wl-divider);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-mini);
     color: var(--wl-text-2);
     font-variant-numeric: tabular-nums;
@@ -224,7 +254,7 @@ page {
 
 .rec-class {
     font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -235,16 +265,17 @@ page {
     flex-shrink: 0;
     padding: 0 10rpx;
     border-radius: var(--wl-r-s);
-    background-color: var(--wl-brand-bg);
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-brand);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
 }
 
 .rec-course {
     display: block;
     margin-top: 4rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -256,22 +287,32 @@ page {
     align-items: center;
 }
 
+/* 非状态 tag：中性弱面 + 描边 + 深字 */
 .tag {
-    padding: 2rpx 12rpx;
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-s);
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 .tag-revoked {
-    background-color: #F0F2F5;
-    color: var(--wl-text-3);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 /* ============ 底部说明 ============ */
 .foot-tip {
-    padding: var(--wl-sp-2) var(--wl-sp-3) var(--wl-sp-4);
+    padding: 24rpx 32rpx 48rpx;
     text-align: center;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.6;
+}
+
+/* 本页原先缺 .tapable-hover 定义，补齐 */
+.tapable-hover {
+    opacity: 0.82;
 }

@@ -1,37 +1,49 @@
 /* 公告列表 */
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: 0;
     box-sizing: border-box;
 }
 
 /* ========== 页头 ========== */
 .head {
-    padding: var(--wl-sp-2) var(--wl-sp-1) var(--wl-sp-3);
+    padding: var(--wl-sp-2) 0 var(--wl-sp-3);
 }
 
 .head-title {
     display: block;
     font-size: var(--wl-fs-h1);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
-    letter-spacing: 1rpx;
+    letter-spacing: 0;
 }
 
 .head-sub {
     display: block;
-    margin-top: 6rpx;
+    margin-top: 8rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
-/* ========== 公告卡 ========== */
+/* ========== 公告卡（行形态） ========== */
 /* 横排：左边正文区，右边可选缩略图。
    有图没图都用同一套 flex，没图时正文自然占满全宽。 */
 .notice-card {
     display: flex;
     align-items: flex-start;
+    padding: 28rpx 0;
+    margin-bottom: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* :last-child 不生效（后面还有 .foot-tip 兄弟节点），
+   用相邻兄弟选择器给第 2 张起每张卡补一条上边界 */
+.notice-card + .notice-card {
+    border-top: 1rpx solid #ECEEEA;
 }
 
 .notice-card .body {
@@ -46,7 +58,7 @@
     margin-left: var(--wl-sp-2);
     border-radius: var(--wl-r-s);
     overflow: hidden;
-    background-color: var(--wl-divider);
+    background-color: var(--wl-surface-2);
 }
 
 .thumb-img {
@@ -66,7 +78,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
@@ -93,19 +105,25 @@
 
 .date {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
 .more {
     display: flex;
     align-items: center;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
-/* ========== 骨架屏 ========== */
+/* ========== 骨架屏（尺寸保留不动） ========== */
 .skeleton {
-    padding: var(--wl-sp-3);
+    padding: 28rpx 32rpx;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
+    margin-bottom: var(--wl-sp-2);
 }
 
 .sk-line {
@@ -126,43 +144,54 @@
     margin-bottom: var(--wl-sp-1);
 }
 
-/* ========== 状态卡 ========== */
+/* ========== 状态卡（空态统一件） ========== */
 .state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: var(--wl-sp-8) var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .state-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-body);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .state-sub {
     margin-top: 8rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
+/* 错误态统一「次按钮」 */
 .state-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-6);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background-color: var(--wl-brand);
-    color: #ffffff;
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background-color: transparent;
+    color: var(--wl-text-1);
+    border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-body);
+    font-weight: 400;
+    box-shadow: none;
 }
 
 /* ========== 底部提示 ========== */
 .foot-tip {
-    padding: var(--wl-sp-2) 0 var(--wl-sp-4);
+    padding: 24rpx 32rpx 48rpx;
     text-align: center;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
+    line-height: 1.6;
 }
 
 /* app.wxss 只有 .tapable:active 伪类，小程序里给 view 加 hover-class

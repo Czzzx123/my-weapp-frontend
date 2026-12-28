@@ -4,20 +4,20 @@ page {
 
 /* 复用 app.wxss .container / .card */
 
-/* ===== 英雄卡 =====
-   品牌蓝渐变，和「我的」页头部同一套语言 —— 两个 tabBar 页有共同的
-   视觉锚点，家长切换时不会觉得进了两个应用。 */
+/* ===== 英雄卡（深色锚点 #2）=====
+   纯色深墨蓝：保留 --wl-brand-gradient 变量引用（该变量已由渐变改纯色 HEX），
+   与首页 Banner 构成全站唯二深色锚点；无渐变、无发光、无阴影。 */
 .hero {
     background: var(--wl-brand-gradient);
     border-radius: var(--wl-r-m);
-    padding: var(--wl-sp-4) var(--wl-sp-3);
-    margin-bottom: var(--wl-sp-4);
+    padding: 32rpx;
+    margin-bottom: var(--wl-sp-6);
     color: #ffffff;
-    box-shadow: var(--wl-shadow-float);
+    box-shadow: none;
 }
 
 .hero-hover {
-    opacity: 0.94;
+    opacity: 0.82;
 }
 
 .hero-top {
@@ -32,27 +32,33 @@ page {
     color: rgba(255, 255, 255, 0.82);
 }
 
-/* 「今天 / 明天 / 正在上课」标签 */
+/* 「今天 / 明天 / 正在上课」标签：半透明白块改描边 */
 .hero-day {
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.22);
+    background: transparent;
+    border: 1rpx solid rgba(255, 255, 255, 0.45);
     border-radius: var(--wl-r-pill);
     padding: 4rpx 16rpx;
+    font-variant-numeric: tabular-nums;
 }
 
 /* 今天要上课，加重一点。橙色在这张卡上够醒目，
-   又不像红色那样读成「出错了」。 */
+   又不像红色那样读成「出错了」。实心底 + 白字，保证对比度。 */
 .hero-day-today {
     background: var(--wl-accent);
+    border-color: var(--wl-accent);
+    color: #ffffff;
 }
 
+/* 字阶唯一裁决例外：40rpx / 500（其余超大字一律归位） */
 .hero-time {
-    font-size: 44rpx;
+    font-size: 40rpx;
     font-weight: 500;
-    letter-spacing: 1rpx;
+    letter-spacing: 0;
     line-height: 1.2;
     margin-bottom: var(--wl-sp-1);
+    font-variant-numeric: tabular-nums;
 }
 
 .hero-meta {
@@ -61,9 +67,10 @@ page {
     line-height: 1.5;
 }
 
+/* 深色锚点上的分隔线用 rgba(255,255,255,.16) */
 .hero-divider {
     height: 1rpx;
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.16);
     margin: var(--wl-sp-3) 0;
 }
 
@@ -83,34 +90,37 @@ page {
 
 .hero-stat-label {
     display: block;
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
     color: rgba(255, 255, 255, 0.72);
     margin-bottom: 4rpx;
 }
 
 .hero-stat-value {
-    font-size: var(--wl-fs-h1);
-    font-weight: 500;
+    font-size: var(--wl-fs-h2);
+    font-weight: 400;
     line-height: 1.1;
+    font-variant-numeric: tabular-nums;
 }
 
 /* 课时用完：变白加粗而不是变红 —— 红色在蓝底上发紫，且「没课时」
    是需要续费，不是系统故障 */
 .hero-stat-empty {
-    color: #FFE0C2;
+    color: rgba(255, 255, 255, 0.72);
 }
 
 .hero-stat-more {
     font-size: var(--wl-fs-cap);
     color: rgba(255, 255, 255, 0.82);
+    font-variant-numeric: tabular-nums;
 }
 
 .hero-warn {
     margin-top: var(--wl-sp-2);
     padding: 10rpx var(--wl-sp-2);
-    background: rgba(255, 255, 255, 0.18);
+    background: transparent;
+    border: 1rpx solid rgba(255, 255, 255, 0.32);
     border-radius: var(--wl-r-s);
-    font-size: var(--wl-fs-mini);
+    font-size: var(--wl-fs-cap);
     color: #ffffff;
 }
 
@@ -121,7 +131,7 @@ page {
 }
 
 .sk-line {
-    background: rgba(154, 163, 175, 0.18);
+    background: var(--wl-divider);
     border-radius: var(--wl-r-s);
     margin-bottom: var(--wl-sp-3);
 }
@@ -132,34 +142,45 @@ page {
 
 /* ===== 空白 / 错误 / 未登录 =====
    三种情况共用一套样式，靠文案和按钮区分。
-   不共用的话会出现三份几乎一样、只有一两行不同的 CSS。 */
+   不共用的话会出现三份几乎一样、只有一两行不同的 CSS。
+   注意：本类同时挂 .hero，必须显式覆盖 background 与 color 兜底，
+   否则浅底上会残留白字。 */
 .hero-empty {
     background: var(--wl-surface);
-    box-shadow: var(--wl-shadow-card);
+    color: var(--wl-text-1);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
     text-align: center;
-    padding: var(--wl-sp-6) var(--wl-sp-3);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
 }
 
 .empty-title {
     font-size: var(--wl-fs-sub);
+    font-weight: 400;
     color: var(--wl-text-1);
     margin-bottom: var(--wl-sp-1);
 }
 
 .empty-desc {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
+/* 次按钮：透明 + 中性描边 + 深字 + 88rpx 热区 */
 .empty-btn {
     display: inline-block;
     margin-top: var(--wl-sp-3);
-    padding: 12rpx 40rpx;
+    min-height: 88rpx;
+    line-height: 88rpx;
+    padding: 0 32rpx;
     border-radius: var(--wl-r-pill);
     border: 1rpx solid var(--wl-border);
-    font-size: var(--wl-fs-cap);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .empty-btn-primary {
@@ -179,14 +200,18 @@ page {
 .section-head {
     display: flex;
     align-items: center;
-    margin-bottom: var(--wl-sp-2);
+    margin-top: 40rpx;
+    margin-bottom: 16rpx;
 }
 
+/* 竖条停用：本页自带 .section-bar 规则，必须同样 display:none
+   才能覆盖 app.wxss 的全局规则（页面样式优先级更高） */
 .section-bar {
+    display: none;
     width: 6rpx;
     height: 28rpx;
-    border-radius: 3rpx;
-    background: var(--wl-brand-gradient);
+    border-radius: var(--wl-r-s);
+    background: var(--wl-brand);
     margin-right: var(--wl-sp-2);
 }
 
@@ -198,20 +223,26 @@ page {
 
 .section-sub {
     margin-left: auto;
+    min-height: 88rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
-/* ===== 本周排课 ===== */
+/* ===== 本周排课（行形态） ===== */
 .week-card {
-    padding: var(--wl-sp-1) var(--wl-sp-3);
-    margin-bottom: var(--wl-sp-4);
+    padding: 0 32rpx;
+    margin-bottom: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .week-item {
     display: flex;
     align-items: center;
-    padding: var(--wl-sp-3) 0;
+    padding: 28rpx 0;
     border-bottom: 1rpx solid var(--wl-divider);
 }
 
@@ -220,22 +251,20 @@ page {
     border-bottom: none;
 }
 
-/* 停课降低不透明度：这条今天不会发生，视觉上退后是对的。
-   **但「进行中」不能用这个类** —— 它是当下最要紧的信息，
-   淡下去等于把最该看的藏了。进行中用左侧橙色条突出。 */
-.week-item-off {
-    opacity: 0.55;
+/* 停课不再用父级 opacity（会连 tag 一起降对比），改成给文字单独降色 +
+   删除线做形状信号。「进行中」不能用这个类 —— 它是当下最要紧的信息，
+   淡下去等于把最该看的藏了。 */
+.week-item-off .week-name {
+    color: var(--wl-text-2);
+    text-decoration: line-through;
 }
 
-/* 正在上课：左侧一条橙色竖条 + 标题加重。
-   用内阴影而不是 border-left，因为它不会改变盒模型宽度，
-   同一列里其它行的文字不会被推得参差不齐。 */
-.week-item-now {
-    box-shadow: inset 6rpx 0 0 var(--wl-accent);
-    padding-left: var(--wl-sp-2);
-    margin-left: calc(-1 * var(--wl-sp-2));
+.week-item-off .week-meta {
+    color: var(--wl-text-2);
 }
 
+/* 正在上课：文字 tag「进行中」+ 右侧固定位置已足够，不再用左侧竖条 /
+   inset 内阴影 —— 那样会改变盒模型宽度，让同一列文字参差不齐。 */
 .week-item-now .week-name {
     color: var(--wl-brand);
     font-weight: 500;
@@ -267,27 +296,31 @@ page {
 }
 
 .week-meta {
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     margin-top: 2rpx;
+    font-variant-numeric: tabular-nums;
 }
 
 .week-tag {
     flex-shrink: 0;
     margin-left: var(--wl-sp-2);
-    font-size: var(--wl-fs-mini);
-    padding: 2rpx 12rpx;
+    font-size: var(--wl-fs-cap);
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-pill);
 }
 
+/* 非状态 tag：中性弱面 + 深字 + 描边 */
 .week-tag-off {
-    background: var(--wl-divider);
-    color: var(--wl-text-3);
+    background: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
+/* 状态 tag：实心底 + 白字（禁止浅底 + 彩字） */
 .week-tag-now {
-    background: var(--wl-accent-bg);
-    color: var(--wl-accent);
+    background: var(--wl-accent);
+    color: #ffffff;
 }
 
 /* ===== 4 个功能入口 =====
@@ -296,7 +329,7 @@ page {
    内层 padding 挤），点击区也更高。 */
 .entry-grid {
     display: flex;
-    margin-bottom: var(--wl-sp-4);
+    margin-bottom: var(--wl-sp-6);
 }
 
 .entry-item {
@@ -309,12 +342,13 @@ page {
 }
 
 .entry-hover {
-    opacity: 0.72;
+    opacity: 0.82;
 }
 
-/* 44rpx 图标 + 88rpx 圆角方块底。
-   用圆角方块而不是正圆：和「我的」页头部的头像、首页的卡片
-   保持同一套几何语言。 */
+/* 44rpx 图标 + 88rpx 方块底。
+   底色来自 WXML 内联 style + activity.js（item.bg / item.color），
+   只能用 !important 去底；图标颜色写在 WXML 属性上，WXSS 覆盖不了，
+   本轮不动 WXML/JS。圆角方块和「我的」页头像、首页卡片同一套几何语言。 */
 .entry-icon {
     position: relative;
     display: flex;
@@ -323,6 +357,10 @@ page {
     width: 88rpx;
     height: 88rpx;
     border-radius: var(--wl-r-m);
+    /* WXML style 用的是 background-color 长写法，两条都写 !important 才稳：
+       !important 的作者样式能盖过普通内联声明，不受选择器优先级影响。 */
+    background: transparent !important;
+    background-color: transparent !important;
     margin-bottom: var(--wl-sp-2);
 }
 
@@ -333,13 +371,14 @@ page {
     min-width: 32rpx;
     height: 32rpx;
     padding: 0 8rpx;
-    border-radius: 16rpx;
+    border-radius: var(--wl-r-s);
     background-color: var(--wl-error);
     color: #ffffff;
     font-size: var(--wl-fs-mini);
     line-height: 32rpx;
     text-align: center;
     box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
 }
 
 .entry-name {
@@ -350,7 +389,7 @@ page {
 }
 
 .entry-desc {
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     white-space: nowrap;
 }

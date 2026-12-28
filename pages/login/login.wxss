@@ -1,10 +1,10 @@
 page {
-    background: linear-gradient(180deg, #EAF1FF 0%, #F6F8FC 42%, #F6F8FC 100%);
+    background: var(--wl-bg);
     min-height: 100vh;
 }
 
 .page {
-    padding: 0 var(--wl-sp-4);
+    padding: 0 32rpx;
     box-sizing: border-box;
 }
 
@@ -17,34 +17,36 @@ page {
     margin-bottom: 56rpx;
 }
 
+/* logo 去发光：中性描边 + 20rpx 圆角，无阴影 */
 .app-icon {
     width: 140rpx;
     height: 140rpx;
-    border-radius: 32rpx;
-    box-shadow: var(--wl-shadow-float);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
 .brand-name {
     margin-top: var(--wl-sp-3);
-    font-size: 44rpx;
-    font-weight: 700;
+    font-size: var(--wl-fs-h1);
+    font-weight: 500;
     color: var(--wl-text-1);
-    letter-spacing: 2rpx;
+    letter-spacing: 0;
 }
 
 .brand-slogan {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-sub);
-    color: var(--wl-text-3);
-    letter-spacing: 1rpx;
+    color: var(--wl-text-2);
+    letter-spacing: 0;
 }
 
-/* ===== 表单卡片 ===== */
+/* ===== 表单卡片（面） ===== */
 .form-card {
     background-color: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
     border-radius: var(--wl-r-m);
-    padding: var(--wl-sp-4) var(--wl-sp-3);
-    box-shadow: var(--wl-shadow-card);
+    padding: 28rpx 32rpx;
+    box-shadow: none;
 }
 
 /* 字段级错误 */
@@ -64,16 +66,17 @@ page {
     flex: 1;
 }
 
-/* 验证码按钮：描边胶囊，倒计时态弱化 */
+/* 验证码按钮：去品牌色描边胶囊，改中性次按钮；热区 88rpx */
 .code-btn {
     flex-shrink: 0;
-    height: 64rpx;
-    line-height: 64rpx;
+    height: 88rpx;
+    line-height: 88rpx;
     padding: 0 28rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-brand);
+    font-variant-numeric: tabular-nums;
+    color: var(--wl-text-1);
     background: transparent;
-    border: 1rpx solid var(--wl-brand);
+    border: 1rpx solid var(--wl-border);
     border-radius: var(--wl-r-pill);
 }
 
@@ -82,12 +85,12 @@ page {
 }
 
 .code-btn-counting {
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     border-color: var(--wl-border);
 }
 
 .tapable-hover {
-    opacity: 0.86;
+    opacity: 0.82;
 }
 
 .login-btn {
@@ -132,15 +135,22 @@ page {
     color: var(--wl-brand);
 }
 
-/* ===== 分隔线 ===== */
+/* ===== 分隔线 =====
+   全局 .divider 有 height:1rpx + 背景色；本页覆盖 display/align/padding/margin
+   时必须同时覆盖 height 与 background，否则隐藏双线后容器会变成一条
+   1rpx 高通栏灰线 + 溢出文字。 */
 .divider {
     display: flex;
     align-items: center;
+    height: auto;
+    background: transparent;
     padding: 0 24rpx;
     margin: var(--wl-sp-6) 0 var(--wl-sp-4);
 }
 
+/* 双线「或」删：display:none，节点仍在 */
 .divider-line {
+    display: none;
     flex: 1;
     height: 1rpx;
     background-color: var(--wl-border);
@@ -149,7 +159,7 @@ page {
 .divider-text {
     padding: 0 var(--wl-sp-2);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 /* ===== 微信一键登录 ===== */
@@ -165,8 +175,8 @@ page {
     height: 96rpx;
     background-color: #FFFFFF;
     border: 1rpx solid var(--wl-border);
-    border-radius: var(--wl-r-pill);
-    box-shadow: 0 2rpx 12rpx rgba(15, 42, 92, 0.04);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
     transition: opacity 0.2s;
 }
 
@@ -176,7 +186,7 @@ page {
 
 .wx-login-text {
     margin-left: 12rpx;
-    font-size: 30rpx;
+    font-size: var(--wl-fs-body);
     font-weight: 500;
     color: var(--wl-text-1);
 }
@@ -184,8 +194,8 @@ page {
 .wx-login-tip {
     margin-top: var(--wl-sp-2);
     text-align: center;
-    font-size: 22rpx;
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
@@ -194,11 +204,11 @@ page {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: var(--wl-sp-5);
+    margin-top: var(--wl-sp-6);
 }
 
 .demo-tip text {
     margin-left: 8rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }

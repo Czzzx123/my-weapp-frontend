@@ -6,7 +6,7 @@
  */
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: 0;
     box-sizing: border-box;
 }
@@ -17,27 +17,33 @@
 .offline-bar {
     display: flex;
     align-items: center;
-    padding: var(--wl-sp-2) var(--wl-sp-3);
+    padding: 16rpx 24rpx;
     margin-bottom: var(--wl-sp-3);
-    border-radius: var(--wl-r-m);
-    background-color: var(--wl-accent-bg);
+    border-radius: var(--wl-r-s);
+    border: 1rpx solid var(--wl-border);
+    border-left: 4rpx solid var(--wl-warning);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-cap);
-    color: #B26A1F;
+    color: var(--wl-text-2);
 }
 
 .offline-bar text {
     margin-left: 8rpx;
 }
 
-/* ========== 正文卡 ========== */
+/* ========== 正文卡（面） ========== */
 .article {
-    padding: var(--wl-sp-4) var(--wl-sp-3);
+    padding: 28rpx 32rpx;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
 .title {
     display: block;
-    font-size: 40rpx;
-    font-weight: 600;
+    font-size: var(--wl-fs-h2);
+    font-weight: 500;
     color: var(--wl-text-1);
     line-height: 1.4;
     /* 标题不截断：列表页已经截过两行，用户点进来就是要看全的。
@@ -54,18 +60,20 @@
 
 .date {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
+    font-variant-numeric: tabular-nums;
 }
 
 /* 配图：宽度撑满卡片，高度由 widthFix 按原图比例算。
-   外面套一层圆角 + 溢出裁剪，否则直角图片会戳出卡片圆角。 */
+   外面套一层圆角 + 溢出裁剪，否则直角图片会戳出卡片圆角。
+   注意：这里的 .hero 是配图，不是 activity 的英雄卡，别写全局 .hero 规则误伤。 */
 .hero {
     display: block;
     width: 100%;
     margin-top: var(--wl-sp-3);
     border-radius: var(--wl-r-m);
     overflow: hidden;
-    background-color: var(--wl-divider);
+    background-color: var(--wl-surface-2);
 }
 
 /* ========== 段落 ========== */
@@ -91,12 +99,14 @@
 
 /* ========== 底部入口 ========== */
 /* 详情页底部「查看全部公告」是列表页的唯一入口（不新增常驻 tab）：
-   用户读完一条公告、想看还有没有别的，这里是最自然的落点。 */
+   用户读完一条公告、想看还有没有别的，这里是最自然的落点。
+   这是可点链接（不是纯说明），保留品牌色 + 箭头 + 88rpx 热区。 */
 .foot-tip {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--wl-sp-3) var(--wl-sp-4);
+    min-height: 88rpx;
+    padding: 24rpx 32rpx 48rpx;
     font-size: var(--wl-fs-cap);
     color: var(--wl-brand);
     line-height: 1.6;
@@ -106,44 +116,58 @@
     margin-right: 4rpx;
 }
 
-/* ========== 状态卡（错误 / 不存在） ========== */
+/* ========== 状态卡（空态统一件） ========== */
 .state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: var(--wl-sp-8) var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .state-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-body);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .state-sub {
     margin-top: 8rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     text-align: center;
     line-height: 1.6;
 }
 
+/* 错误态统一「次按钮」 */
 .state-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-6);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background-color: var(--wl-brand);
-    color: #ffffff;
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background-color: transparent;
+    color: var(--wl-text-1);
+    border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-body);
+    font-weight: 400;
+    box-shadow: none;
 }
 
 /* ========== 骨架屏 ========== */
 /* 形状跟着真实内容走：一个高标题 + 一行日期 + 三行正文。
    骨架和最终版差太远时，数据一到位页面会明显跳一下。 */
 .skeleton {
-    padding: var(--wl-sp-4) var(--wl-sp-3);
+    padding: 28rpx 32rpx;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
 .sk-line {

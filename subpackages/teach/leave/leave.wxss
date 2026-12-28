@@ -5,56 +5,68 @@ page {
 }
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
 }
 
-/* ============ 未登录 ============ */
+/* ============ 未登录 / 空态统一件 ============
+   容器透明无框（挂了 .card 必须显式覆盖）+ 上下 48rpx 留白 */
 .gate {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 96rpx var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
     text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .gate-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-size: var(--wl-fs-sub);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .gate-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 .gate-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-8);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
+    border: none;
     color: #fff;
     font-size: var(--wl-fs-body);
     font-weight: 500;
-    box-shadow: var(--wl-shadow-float);
+    box-shadow: none;
 }
 
-/* ============ 确认信息 ============ */
+/* ============ 确认信息（行形态，自带 border-bottom 结构） ============ */
 .info-card {
-    padding: var(--wl-sp-2) var(--wl-sp-3);
+    padding: 0;
+    margin-bottom: var(--wl-sp-2);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .info-row {
     display: flex;
     align-items: baseline;
-    padding: var(--wl-sp-2) 0;
+    padding: 28rpx 0;
     border-bottom: 1rpx solid var(--wl-divider);
 }
 
@@ -66,7 +78,7 @@ page {
     width: 100rpx;
     flex-shrink: 0;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 .info-value {
@@ -78,19 +90,24 @@ page {
 }
 
 .info-strong {
-    font-weight: 600;
+    font-weight: 500;
 }
 
-/* ============ 原因 ============ */
+/* ============ 原因（面） ============ */
 .reason-card {
     margin-top: var(--wl-sp-3);
-    padding: var(--wl-sp-3);
+    padding: 28rpx 32rpx;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
+    margin-bottom: 0;
 }
 
 .section-title {
     display: block;
-    font-size: var(--wl-fs-body);
-    font-weight: 600;
+    font-size: var(--wl-fs-h2);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
@@ -98,7 +115,7 @@ page {
     display: block;
     margin-top: 6rpx;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
@@ -111,18 +128,22 @@ page {
     margin-top: var(--wl-sp-3);
 }
 
+/* 中性 chip：≥64rpx 热区 + 左右 24rpx，取消胶囊 */
 .quick-item {
-    padding: 12rpx var(--wl-sp-3);
+    padding: 12rpx 24rpx;
     border-radius: var(--wl-r-pill);
-    background-color: #F4F6FA;
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
     font-size: var(--wl-fs-cap);
     color: var(--wl-text-2);
     transition: background-color 0.15s, color 0.15s;
 }
 
+/* 选中态补 1rpx 品牌描边 + 500 字重（形状信号，不只靠颜色） */
 .quick-active {
-    background-color: var(--wl-brand-bg);
-    color: var(--wl-brand);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-brand);
+    color: var(--wl-text-1);
     font-weight: 500;
 }
 
@@ -133,25 +154,27 @@ page {
     margin-top: var(--wl-sp-3);
     padding: var(--wl-sp-2) var(--wl-sp-3);
     border-radius: var(--wl-r-s);
-    background-color: #F7F9FC;
+    border: 1rpx solid var(--wl-border);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-sub);
     color: var(--wl-text-1);
     line-height: 1.6;
 }
 
 .reason-ph {
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
-/* ============ 规则说明 ============ */
+/* ============ 规则说明（提示条统一件） ============ */
 .rule-tip {
     display: flex;
     align-items: flex-start;
     gap: var(--wl-sp-2);
     margin-top: var(--wl-sp-3);
-    padding: var(--wl-sp-3);
-    border-radius: var(--wl-r-m);
-    background-color: #FFF9EC;
+    padding: 16rpx 24rpx;
+    border-radius: var(--wl-r-s);
+    border: 1rpx solid var(--wl-border);
+    background-color: var(--wl-surface-2);
 }
 
 .rule-text {
@@ -159,24 +182,24 @@ page {
     flex-direction: column;
     gap: 6rpx;
     font-size: var(--wl-fs-cap);
-    color: #96702C;
+    color: var(--wl-text-2);
     line-height: 1.6;
 }
 
-/* ============ 提交 ============ */
+/* ============ 提交（主按钮） ============ */
 .submit-wrap {
     margin-top: var(--wl-sp-6);
 }
 
 .submit-btn {
-    height: 92rpx;
-    line-height: 92rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
     color: #fff;
-    font-size: var(--wl-fs-h2);
-    font-weight: 600;
-    box-shadow: var(--wl-shadow-float);
+    font-size: var(--wl-fs-body);
+    font-weight: 500;
+    box-shadow: none;
     border: none;
 }
 
@@ -189,6 +212,7 @@ page {
     box-shadow: none;
 }
 
+/* 成功态：中性弱面 + 描边，深绿字 */
 .done-tip {
     display: flex;
     align-items: center;
@@ -196,11 +220,20 @@ page {
     gap: var(--wl-sp-2);
     margin-top: var(--wl-sp-6);
     padding: var(--wl-sp-4);
+    border-radius: var(--wl-r-s);
+    border: 1rpx solid var(--wl-border);
+    background-color: var(--wl-surface-2);
     font-size: var(--wl-fs-body);
     color: var(--wl-success);
     font-weight: 500;
 }
 
+/* 统一 app.wxss 的 padding 方案（原 height 方案删除） */
 .safe-bottom {
-    height: env(safe-area-inset-bottom);
+    padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
+}
+
+/* 本页原先缺 .tapable-hover 定义，补齐 */
+.tapable-hover {
+    opacity: 0.82;
 }

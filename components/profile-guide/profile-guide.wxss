@@ -1,41 +1,48 @@
+/* 资料引导（login.wxml:92 与 my.wxml:98 复用，承载 P0 隐私协议合规流程）
+   组件样式隔离，全部用字面色值，不依赖页面 CSS 变量继承。
+   值统一到新色板：墨蓝 #335C8A / 深字 #23262A / 次字 #555A60 /
+   弱面 #FAFAF8 / 描边 #DFE2DE。 */
+
 .guide {
-  background: #ffffff;
-  border-radius: 32rpx 32rpx 0 0;
-  padding: 48rpx 40rpx calc(40rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  border: 1rpx solid #DFE2DE;
+  border-radius: 20rpx 20rpx 0 0;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-shadow: none;
 }
 
 .guide-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 40rpx;
+  margin-bottom: 32rpx;
 }
 
 .guide-title {
   font-size: 36rpx;
-  font-weight: 600;
-  color: #1F2733;
+  font-weight: 500;
+  color: #23262A;
 }
 
 .guide-sub {
   margin-top: 12rpx;
   font-size: 26rpx;
-  color: #9AA3AF;
+  color: #555A60;
 }
 
-/* ===== 隐私协议提示条 ===== */
+/* ===== 隐私协议提示条（提示条统一件） ===== */
 .guide-privacy {
   margin-bottom: 32rpx;
-  padding: 24rpx 28rpx;
-  background: #FFF7E6;
-  border-radius: 16rpx;
-  border: 1rpx solid #FAC775;
+  padding: 16rpx 24rpx;
+  background: #FAFAF8;
+  border: 1rpx solid #DFE2DE;
+  border-radius: 12rpx;
 }
 
 .guide-privacy-text {
-  font-size: 26rpx;
+  font-size: 24rpx;
   line-height: 1.6;
-  color: #854F0B;
+  color: #555A60;
 }
 
 .guide-privacy-actions {
@@ -47,12 +54,13 @@
 .guide-privacy-link {
   margin: 0;
   padding: 0 24rpx 0 0;
+  min-height: 88rpx;
   height: auto;
   line-height: 1.4;
   background: transparent;
   border: none;
-  font-size: 26rpx;
-  color: #2F6BED;
+  font-size: 24rpx;
+  color: #335C8A;
 }
 
 .guide-privacy-link::after {
@@ -60,19 +68,20 @@
 }
 
 .guide-privacy-link-hover {
-  opacity: 0.7;
+  opacity: 0.82;
 }
 
 .guide-privacy-agree {
   margin: 0;
   padding: 0 28rpx;
-  height: 60rpx;
-  line-height: 60rpx;
-  background: #2F6BED;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: #335C8A;
   color: #ffffff;
   border: none;
-  border-radius: 30rpx;
-  font-size: 26rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 500;
 }
 
 .guide-privacy-agree::after {
@@ -80,7 +89,7 @@
 }
 
 .guide-privacy-agree-hover {
-  opacity: 0.85;
+  opacity: 0.82;
 }
 
 /* ===== 头像行 ===== */
@@ -110,14 +119,15 @@
 }
 
 .guide-avatar-hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .guide-avatar {
   width: 128rpx;
   height: 128rpx;
   border-radius: 50%;
-  background: #F0F2F5;
+  background: #FAFAF8;
+  border: 1rpx solid #DFE2DE;
 }
 
 .guide-avatar-badge {
@@ -128,10 +138,11 @@
   height: 44rpx;
   border-radius: 50%;
   background: #ffffff;
+  border: 1rpx solid #DFE2DE;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 
 .guide-avatar-tip {
@@ -141,15 +152,15 @@
 }
 
 .guide-avatar-main {
-  font-size: 30rpx;
-  color: #1F2733;
+  font-size: 28rpx;
+  color: #23262A;
   font-weight: 500;
 }
 
 .guide-avatar-sub {
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #9AA3AF;
+  color: #555A60;
 }
 
 /* ===== 昵称 ===== */
@@ -159,37 +170,40 @@
 
 .guide-label {
   display: block;
-  font-size: 26rpx;
-  color: #6B7280;
+  font-size: 24rpx;
+  color: #555A60;
   margin-bottom: 16rpx;
 }
 
 .guide-input {
   width: 100%;
   height: 96rpx;
-  padding: 0 28rpx;
+  padding: 0 32rpx;
   box-sizing: border-box;
-  background: #F6F8FC;
-  border-radius: 16rpx;
-  font-size: 30rpx;
-  color: #1F2733;
+  background: #FAFAF8;
+  border: 1rpx solid #DFE2DE;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #23262A;
 }
 
 .guide-placeholder {
-  color: #B4B2A9;
+  color: #555A60;
 }
 
+/* 主按钮：88rpx + 20rpx 圆角 + 28rpx/500 白字 */
 .guide-submit {
   width: 100%;
-  height: 92rpx;
+  height: 88rpx;
   margin-top: 32rpx;
-  line-height: 92rpx;
-  background: #2F6BED;
+  line-height: 88rpx;
+  background: #335C8A;
   color: #ffffff;
-  font-size: 32rpx;
-  font-weight: 600;
-  border-radius: 46rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 20rpx;
   border: none;
+  box-shadow: none;
 }
 
 .guide-submit::after {
@@ -197,13 +211,14 @@
 }
 
 .guide-submit-hover {
-  opacity: 0.85;
+  opacity: 0.82;
 }
 
 .guide-skip {
   margin-top: 28rpx;
   text-align: center;
+  min-height: 88rpx;
   font-size: 28rpx;
-  color: #9AA3AF;
-  padding: 16rpx;
+  color: #555A60;
+  padding: 24rpx;
 }

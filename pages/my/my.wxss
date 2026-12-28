@@ -1,26 +1,30 @@
-/* 页面背景 */
+/* 页面背景：整页暖纸白，头部不再有渐变、不再叠压统计卡 */
 .page {
   min-height: 100vh;
   background-color: var(--wl-bg);
 }
 
-/* ===== 自定义导航标题（与右上角胶囊对齐） ===== */
+/* ===== 自定义导航标题（与右上角胶囊对齐） =====
+   my.json 是 navigationStyle:custom，系统导航移除，标题自绘。
+   头部改浅色后白字会消失，必须单独改深字。 */
 .nav-title {
   position: absolute;
   left: 0;
   right: 0;
   text-align: center;
   font-size: var(--wl-fs-h2);
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 500;
+  color: var(--wl-text-1);
   z-index: 3;
 }
 
-/* ===== 品牌渐变头部（叠压式） ===== */
+/* ===== 浅色纸面头部（取消渐变、取消圆角） ===== */
 .header {
-  background: var(--wl-brand-gradient);
-  padding: 0 var(--wl-sp-4) 88rpx;
-  border-radius: 0 0 var(--wl-r-l) var(--wl-r-l);
+  background: var(--wl-bg);
+  border: none;
+  border-radius: 0;
+  padding: 0 32rpx 32rpx;
+  box-shadow: none;
 }
 
 .user-row {
@@ -41,9 +45,9 @@
   width: 112rpx;
   height: 112rpx;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: var(--wl-surface-2);
   margin-right: var(--wl-sp-3);
-  border: 4rpx solid rgba(255, 255, 255, 0.6);
+  border: 1rpx solid var(--wl-border);
   flex-shrink: 0;
 }
 
@@ -85,10 +89,11 @@
   height: 40rpx;
   border-radius: 50%;
   background: #ffffff;
+  border: 1rpx solid var(--wl-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 
 .user-detail {
@@ -98,55 +103,64 @@
 
 .username {
   font-size: var(--wl-fs-h2);
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 500;
+  color: var(--wl-text-1);
 }
 
 .phone {
   margin-top: 6rpx;
   font-size: var(--wl-fs-sub);
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--wl-text-2);
 }
 
 .login-tip {
   margin-top: 6rpx;
   font-size: var(--wl-fs-sub);
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--wl-text-2);
 }
 
-/* 游客态登录按钮：白色反底胶囊 */
+/* 游客态登录按钮：主按钮（靛墨蓝实心 + 白字 + 20rpx 圆角 + 88rpx 高） */
 .login-btn {
   flex-shrink: 0;
-  padding: 14rpx 36rpx;
-  background: #ffffff;
-  border-radius: var(--wl-r-pill);
-  font-size: var(--wl-fs-sub);
-  font-weight: 600;
-  color: var(--wl-brand);
+  padding: 0 32rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: var(--wl-brand);
+  border: none;
+  border-radius: var(--wl-r-m);
+  font-size: var(--wl-fs-body);
+  font-weight: 500;
+  color: #ffffff;
+  box-shadow: none;
 }
 
+/* 设置齿轮深色小控件（裁决①）：WXML 里 t-icon color="#ffffff" 硬编码，
+   白图标在深色小控件上仍清晰，头部改浅色后不会丢交互 */
 .settings-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 88rpx;
   height: 88rpx;
+  background: var(--wl-text-1);
+  border-radius: var(--wl-r-m);
   flex-shrink: 0;
 }
 
 .tapable-hover {
-  opacity: 0.86;
-  transform: scale(0.98);
+  opacity: 0.82;
 }
 
-/* ===== 统计卡片（上浮叠压） ===== */
+/* ===== 统计卡片（面形态，取消 -48rpx 上浮叠压） ===== */
 .stats-card {
   display: flex;
-  margin: -48rpx var(--wl-sp-3) var(--wl-sp-3);
+  margin: 24rpx 32rpx 32rpx;
   position: relative;
-  z-index: 2;
-  padding: var(--wl-sp-4) var(--wl-sp-3);
-  box-shadow: var(--wl-shadow-float);
+  padding: 28rpx 32rpx;
+  background: var(--wl-surface);
+  border: 1rpx solid var(--wl-border);
+  border-radius: var(--wl-r-m);
+  box-shadow: none;
 }
 
 .stat-item {
@@ -157,24 +171,27 @@
   gap: 8rpx;
 }
 
+/* 竖线保留（契约） */
 .stat-item + .stat-item {
   border-left: 1rpx solid var(--wl-divider);
 }
 
+/* 去圆底：图标色写在 WXML 属性上，WXSS 只负责把彩色圆底清掉 */
 .stat-icon {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 72rpx;
   height: 72rpx;
-  border-radius: 50%;
-  background: var(--wl-brand-bg);
+  border-radius: var(--wl-r-m);
+  background: transparent;
 }
 
 .stat-value {
-  font-size: 40rpx;
-  font-weight: 700;
-  color: var(--wl-brand);
+  font-size: var(--wl-fs-h2);
+  font-weight: 500;
+  color: var(--wl-text-1);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
@@ -182,17 +199,22 @@
   color: var(--wl-text-2);
 }
 
-/* ===== 菜单列表卡片 ===== */
+/* ===== 菜单列表（行形态：透明无框 + 行分隔线） ===== */
 .menu-card {
-  margin: 0 var(--wl-sp-3) var(--wl-sp-3);
-  padding: 0 var(--wl-sp-3);
+  margin: 0 32rpx;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 0;
 }
 
 .menu-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--wl-sp-3) 8rpx;
+  padding: 28rpx 0;
   border-bottom: 1rpx solid var(--wl-divider);
 }
 
@@ -207,19 +229,25 @@
 }
 
 .menu-text {
-  font-size: 30rpx;
+  font-size: var(--wl-fs-body);
+  font-weight: 400;
   color: var(--wl-text-1);
 }
 
 .menu-status {
   font-size: var(--wl-fs-cap);
-  color: var(--wl-text-3);
+  color: var(--wl-text-2);
 }
 
-/* ===== 退出登录（弱化：白卡内文字按钮，不做红描边） ===== */
+/* ===== 退出登录（行形态，危险操作文字按钮，不做红描边） ===== */
 .logout-card {
-  margin: 0 var(--wl-sp-3) var(--wl-sp-3);
+  margin: 0 32rpx;
   padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 0;
 }
 
 .logout-btn {

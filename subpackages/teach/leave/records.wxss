@@ -5,72 +5,89 @@ page {
 }
 
 .page {
-    padding: var(--wl-sp-3);
+    padding: 32rpx;
     padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
     box-sizing: border-box;
 }
 
-/* ============ 门禁 / 三态 ============ */
+/* ============ 门禁 / 三态（空态统一件） ============
+   容器透明无框 + 上下 48rpx 留白 */
 .gate,
 .state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 96rpx var(--wl-sp-4);
+    padding: 48rpx 32rpx;
+    margin: 48rpx 0;
     text-align: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .gate-title {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-size: var(--wl-fs-sub);
+    font-weight: 500;
     color: var(--wl-text-1);
 }
 
 .gate-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
+/* 主按钮（gate-btn）/ 次按钮（state-btn）统一 88rpx 热区 */
 .gate-btn,
 .state-btn {
     margin-top: var(--wl-sp-4);
-    padding: 0 var(--wl-sp-8);
-    height: 72rpx;
-    line-height: 72rpx;
-    border-radius: var(--wl-r-pill);
-    background: var(--wl-brand-gradient);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    border-radius: var(--wl-r-m);
+    background: var(--wl-brand);
+    border: none;
     color: #fff;
     font-size: var(--wl-fs-body);
     font-weight: 500;
-    box-shadow: var(--wl-shadow-float);
+    box-shadow: none;
 }
 
 .state-btn {
-    padding: 0 var(--wl-sp-6);
-    height: 68rpx;
-    line-height: 68rpx;
-    font-size: var(--wl-fs-sub);
+    padding: 0 48rpx;
+    height: 88rpx;
+    line-height: 88rpx;
+    font-size: var(--wl-fs-body);
+    background: transparent;
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-1);
+    font-weight: 400;
 }
 
 .state-text {
     margin-top: var(--wl-sp-3);
-    font-size: var(--wl-fs-body);
-    color: var(--wl-text-2);
+    font-size: var(--wl-fs-sub);
+    font-weight: 400;
+    color: var(--wl-text-1);
 }
 
 .state-sub {
     margin-top: var(--wl-sp-1);
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
-/* ============ 记录卡 ============ */
+/* ============ 记录卡（面：裁决②） ============ */
 .item {
-    margin-bottom: var(--wl-sp-3);
-    padding: var(--wl-sp-3);
+    margin-bottom: var(--wl-sp-2);
+    padding: 28rpx 32rpx;
+    background: var(--wl-surface);
+    border: 1rpx solid var(--wl-border);
+    border-radius: var(--wl-r-m);
+    box-shadow: none;
 }
 
 .item-head {
@@ -88,32 +105,39 @@ page {
 
 .item-date {
     font-size: var(--wl-fs-h2);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--wl-text-1);
     font-variant-numeric: tabular-nums;
 }
 
 .item-time {
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
     font-variant-numeric: tabular-nums;
 }
 
+/* 非状态 tag：中性弱面 + 描边 + 深字 */
 .tag {
     flex-shrink: 0;
-    padding: 6rpx 16rpx;
+    padding: 4rpx 16rpx;
     border-radius: var(--wl-r-s);
     font-size: var(--wl-fs-cap);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
+/* 状态 tag：实心底 + 白字（禁止浅底 + 橙字） */
 .tag-active {
-    background-color: #FFF3E8;
-    color: #C4701F;
+    background-color: var(--wl-accent);
+    border-color: var(--wl-accent);
+    color: #ffffff;
 }
 
 .tag-cancelled {
-    background-color: #F4F6FA;
-    color: var(--wl-text-3);
+    background-color: var(--wl-surface-2);
+    border: 1rpx solid var(--wl-border);
+    color: var(--wl-text-2);
 }
 
 .item-body {
@@ -132,7 +156,7 @@ page {
     width: 78rpx;
     flex-shrink: 0;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-text-3);
+    color: var(--wl-text-2);
 }
 
 .item-val {
@@ -153,34 +177,42 @@ page {
     border-top: 1rpx solid var(--wl-divider);
 }
 
+/* 次按钮：88rpx 热区 + 中性描边 + 深字 */
 .cancel-btn {
     flex-shrink: 0;
-    padding: 0 var(--wl-sp-3);
-    height: 60rpx;
-    line-height: 60rpx;
+    padding: 0 24rpx;
+    height: 88rpx;
+    line-height: 88rpx;
     border-radius: var(--wl-r-s);
-    border: 1rpx solid #FBD5D2;
+    border: 1rpx solid var(--wl-border);
+    background: transparent;
     font-size: var(--wl-fs-cap);
-    color: var(--wl-error);
+    color: var(--wl-text-1);
 }
 
 .cancel-hint {
     flex: 1;
     min-width: 0;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.5;
 }
 
 /* ============ 底部说明 ============ */
 .foot-tip {
-    padding: var(--wl-sp-2) var(--wl-sp-3) var(--wl-sp-4);
+    padding: 24rpx 32rpx 48rpx;
     text-align: center;
-    font-size: var(--wl-fs-mini);
-    color: var(--wl-text-3);
+    font-size: var(--wl-fs-cap);
+    color: var(--wl-text-2);
     line-height: 1.6;
 }
 
+/* 统一 app.wxss 的 padding 方案（原 height 方案删除） */
 .safe-bottom {
-    height: env(safe-area-inset-bottom);
+    padding-bottom: calc(var(--wl-sp-4) + env(safe-area-inset-bottom));
+}
+
+/* 本页原先缺 .tapable-hover 定义，补齐 */
+.tapable-hover {
+    opacity: 0.82;
 }

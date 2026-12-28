@@ -52,13 +52,13 @@
         "navigationBarTitleText": "未蓝科技",
         "navigationBarBackgroundColor": "#fff",
         "enablePullDownRefresh": false,
-        "backgroundColor": "#F6F8FC",
+        "backgroundColor": "#F6F7F5",
         "navigationBarTextStyle": "black",
         "backgroundTextStyle": "dark"
     },
     "tabBar": {
-        "selectedColor": "#2F6BED",
-        "color": "#9AA3AF",
+        "selectedColor": "#335C8A",
+        "color": "#6E7378",
         "position": "bottom",
         "list": [{
                 "pagePath": "pages/index/index",
