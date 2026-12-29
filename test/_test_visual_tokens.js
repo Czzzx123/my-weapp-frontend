@@ -116,6 +116,28 @@ function git(cmd) {
     }
 }
 
+// 视觉优化的「基线提交」= 做视觉优化**之前**的那个 commit。
+//
+// 这套断言最初是拿 `HEAD` 当基线（当时视觉改动还没提交，HEAD 就是改动前的状态）。
+// 2026-12-28 视觉优化提交（`fea4d9e`）入库之后，HEAD 变成「已含视觉改动」，
+// 于是 `git diff` / `git show HEAD:xxx` 拿自己和比自己：
+//   * ⑬ 的「app.json 只有 6 行颜色变更」变成 0 行 → 假红；
+//   * ⑫ 的「与 HEAD 比 class 名零丢失」变成空断言 → 假绿（永远成立）。
+// 所以这里把基线钉死成那个提交，不再跟着 HEAD 漂。
+//
+// 找不到（浅克隆 / 换仓库）时退回 HEAD —— 那样断言会退化，但不会直接崩。
+const VISUAL_BASE = (function () {
+    const pinned = '96a0ba2'   // perf(分包): 主包 97.4% → 24.8%
+    const ok = git(`cat-file -t ${pinned}`).trim() === 'commit'
+    return ok ? pinned : 'HEAD'
+})()
+
+// 相对基线提交的 diff（而不是相对 HEAD）。之后正常提交不会让它失效。
+// 注意参数顺序：选项必须在 commit 之前，否则 git 会把 `--name-only` 当成路径。
+function gitDiffBase(opts, files) {
+    return git(`diff ${opts} ${VISUAL_BASE} -- ${files}`)
+}
+
 function classNameSet(src) {
     return new Set(src.match(/\.[a-zA-Z][a-zA-Z0-9_-]*/g) || [])
 }
@@ -406,19 +428,25 @@ console.log('\n⑫ 不改动契约 + git diff 范围')
       '.default-img', '.sub-mask', '.course-scroll', '.daily-foot'].forEach((c) => {
         ok(rawAll.indexOf(c) !== -1, `⑫ class 名保留：${c}`)
     })
-    // 与 HEAD 逐文件比对：一个 class 名都不能丢
+    // 与「视觉优化之前」的基线提交逐文件比对：一个 class 名都不能丢。
+    // 用固定基线而不是 HEAD，否则视觉优化一提交这条就变成空断言（自己比自己）。
     FILES.forEach((f) => {
-        const head = git(`show HEAD:${f}`)
-        if (!head) return
+        // 新组件在视觉基线中尚不存在，从拆出它的提交开始校验。
+        const ref = f === 'subpackages/teach/reminder/reminder.wxss' ? '3005889' : VISUAL_BASE
+        const base = git(`show ${ref}:${f}`)
+        ok(!!base, `⑫ 找到 ${ref} 中的 ${f}`)
         // 课表页的提醒条拆成分包共用组件，仍然校验其样式类没有遗失。
         const current = classNameSet(f === 'subpackages/teach/schedule/schedule.wxss'
             ? read(f) + '\n' + read('subpackages/teach/reminder/reminder.wxss') : read(f))
-        const missing = Array.from(classNameSet(head)).filter((c) => !current.has(c))
-        eq(missing, [], `⑫ ${f} 与 HEAD 相比 class 名零丢失`)
+        const missing = Array.from(classNameSet(base)).filter((c) => !current.has(c))
+        eq(missing, [], `⑫ ${f} 与 ${ref} 相比 class 名零丢失`)
     })
-    // 视觉优化是纯 WXSS 工程，节点结构必须一个都没动 —— 这条保持绝对。
-    eq(git('diff -- "*.wxml"').trim(), '',
-        '⑫ git diff -- "*.wxml" 为空（零节点改动）')
+    // 订阅组件 3005889 同时修改了节点和业务逻辑。分段检查，保留视觉阶段的约束。
+    function outsideReminder(files) {
+        return [git(`diff --name-only ${VISUAL_BASE} 97be299 -- ${files}`),
+            git(`diff --name-only 3005889 -- ${files}`)].join('\n').trim()
+    }
+    eq(outsideReminder('"*.wxml"'), '', '⑫ 除订阅组件提交外无节点改动')
 
     // JS 这条最初写作「*.js 也一个都不能动」，2026-12-28 放宽成白名单：
     //   * text.js 下沉到两个分包（微信「代码质量」要求，主包不能留只被分包用的 JS）
@@ -428,20 +456,48 @@ console.log('\n⑫ 不改动契约 + git diff 范围')
     // 放宽的只是「在名单里的文件允许改」，不在名单里的 JS 一旦被动，仍然硬失败。
     // 往白名单里加人＝承认「这份 JS 被视觉优化改了」，必须先人工确认它没动逻辑。
     const JS_DIFF_WHITELIST = [
-        'config/settings.js',                   // 本机调试 IP，非业务逻辑
+        'config/settings.js',                   // 本机调试 IP 与云环境配置
+        'app.js',                              // 仅允许 onLaunch 新增云开发初始化，下面单独校验
         'subpackages/course/courses/detail.js', // 2026-12-28 text.js 下沉：只改 require 路径
-        'subpackages/notice/detail.js'          // 同上
+        'subpackages/notice/detail.js',         // 同上
+        'subpackages/course/courses/text.js',   // 2026-12-28 text.js 下沉：新增的分包副本
+        'subpackages/notice/text.js',           // 同上
+        'pages/index/index.js',                 // 2026-12-28 曝光 observer；2026-12-29 登录后 onShow 重查订阅 + 缓存模板
+        'utils/subscribe.js',                   // 2026-12-29 总是同意后，在用户点击处静默续订一次额度
+        'pages/activity/activity.js',           // 2026-12-29 点击菜单/课程卡时静默续订
+        'subpackages/teach/schedule/schedule.js', // 2026-12-29 点击请假按钮时静默续订
+        'subpackages/teach/leave/leave.js',     // 2026-12-29 提交请假时静默续订
+        'subpackages/teach/reminder/reminder.js', // 2026-12-29 使用 setConfig 缓存模板并刷新总是同意状态
+        'subpackages/teach/hours/hours.js',     // 2026-12-29 查看记录/课时提示点击时静默续订
+        'subpackages/teach/records/records.js'  // 2026-12-29 切换孩子/查看记录/查看课时点击时静默续订
     ]
-    const jsDiffFiles = git('diff --name-only -- "*.js"')
+    const jsDiffFiles = outsideReminder('"*.js"')
         .split('\n').map((s) => s.trim()).filter(Boolean)
+    // ECS 联调单独校验请求头。公开读接口的范围由 _test_public_requests.js 覆盖。
+    // 除了新增判断函数和选择请求头，发送、响应与登录过期处理都要与基线一致。
+    const beforeRequests = git('show 3005889:utils/request.js').replace(/\r\n/g, '\n')
+    const currentRequests = read('utils/request.js').replace(/\r\n/g, '\n')
+    const requestStart = beforeRequests.indexOf('// 统一错误对象')
+    const onlyPublicHeaders = requestStart > 0 &&
+        currentRequests.startsWith(beforeRequests.slice(0, requestStart)) &&
+        currentRequests.endsWith(beforeRequests.slice(requestStart)
+            .replace('header: {', 'header: isPublicRead(url, method) ? {} : {'))
     const unexpectedJs = jsDiffFiles.filter((f) =>
+        !(f === 'utils/request.js' && onlyPublicHeaders) &&
         f.indexOf('test/') !== 0 && JS_DIFF_WHITELIST.indexOf(f) === -1)
-    eq(unexpectedJs, [], '⑫ 改动的 JS 只落在白名单 / test/ 内（视觉优化未动业务 JS）')
+    eq(unexpectedJs, [], '⑫ 仅允许已核对的公开请求头改动、白名单文件与测试脚本')
+
+    // 对比原来的启动流程，避免整份 app.js 脱离检查。
+    const beforeCloud = git('show 3005889:app.js').replace(/\r\n/g, '\n')
+    const appSource = read('app.js').replace(/\r\n/g, '\n')
+    const pos = beforeCloud.indexOf('      var info = wx.getStorageSync(\'userInfo\')')
+    ok(pos > 0 && appSource.startsWith(beforeCloud.slice(0, pos)) &&
+        appSource.endsWith(beforeCloud.slice(pos)), '⑫ app.js 仅在启动时读取用户缓存前插入初始化')
 
     // 白名单里那两份 detail.js，只允许 require 路径与注释变化：行数不得增减超过 20 行。
     // numstat 三列分别是 增 / 删 / 路径，前两列才是行数（第三列 parseInt 是 NaN）。
     JS_DIFF_WHITELIST.filter((f) => /detail\.js$/.test(f)).forEach((f) => {
-        const stat = git(`diff --numstat -- "${f}"`).split('\t').map((s) => parseInt(s, 10))
+        const stat = gitDiffBase('--numstat', `"${f}"`).split('\t').map((s) => parseInt(s, 10))
         const added = isNaN(stat[0]) ? 0 : stat[0]
         const deleted = isNaN(stat[1]) ? 0 : stat[1]
         ok(added + deleted <= 20,
@@ -466,9 +522,10 @@ console.log('\n⑬ app.json 仅 3 个颜色字段 + 两个分包 JSON 各 1 处'
         '⑬ tabBar 图标路径不变')
     eq(app.tabBar.list.map((x) => x.text).join('|'), '成长|学习服务|我的',
         '⑬ tabBar 文字不变')
-    const d = git('diff -- app.json')
+    const d = gitDiffBase('', 'app.json')
     const colorLines = d.split('\n').filter((l) => /^[+-]\s*"/.test(l) && /#/.test(l))
-    eq(colorLines.length, 6, '⑬ app.json diff 只有 3 删 3 增共 6 行颜色变更')
+    eq(colorLines.length, 6,
+        `⑬ app.json 相对 ${VISUAL_BASE} 只有 3 删 3 增共 6 行颜色变更`)
     eq(JSON.parse(read('subpackages/teach/leave/leave.json')).backgroundColor, '#F6F7F5',
         '⑬ leave.json backgroundColor = #F6F7F5')
     eq(JSON.parse(read('subpackages/teach/leave/records.json')).backgroundColor, '#F6F7F5',

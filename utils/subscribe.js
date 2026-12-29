@@ -1,4 +1,5 @@
-// 仅在明确的订阅按钮点击中申请。微信记住选择后也需要用户再次点击。
+// 主动订阅必须在明确的订阅按钮点击中申请；若用户勾选过「总是保持以上选择」，
+// 可在后续用户点击操作里静默调用 wx.requestSubscribeMessage 续一次额度（无弹窗）。
 // 每次同意对应模板的一条消息，本地不推断剩余额度或送达情况。
 // https://developers.weixin.qq.com/miniprogram/dev/api/open-api/subscribe-message/wx.requestSubscribeMessage.html
 
@@ -18,6 +19,11 @@ var PROMPT_MUTE_KEY = 'wl_subscribe_prompt_mute'
 var MAX_PROMPT = 3
 // 两次主动弹之间至少隔多久（毫秒）。一天最多烦一次。
 var PROMPT_INTERVAL = 24 * 60 * 60 * 1000
+// 当前可订阅模板（来自 notify_config）与用户已设为「总是保持」的模板。
+// 只有 wx.getSetting({withSubscriptions:true}) 明确返回 accept 的模板才会静默续订。
+var cachedItems = []
+var autoItems = []
+var autoSeq = 0
 
 // 读本地记录的授权状态：'accept' | 'reject' | ''
 // 只用于决定「文案怎么说」，不作为「能不能发」的依据 ——
@@ -66,6 +72,42 @@ function shouldPrompt() {
     }
 }
 
+function refreshAuto() {
+    var seq = ++autoSeq
+    autoItems = []
+    if (!cachedItems.length || typeof wx.getSetting !== 'function') return
+    var ids = cachedItems.map(function (item) { return item.id })
+    try {
+        wx.getSetting({
+            withSubscriptions: true,
+            success: function (res) {
+                if (seq !== autoSeq) return
+                var setting = res && res.subscriptionsSetting
+                if (!setting || setting.mainSwitch === false) {
+                    autoItems = []
+                    return
+                }
+                var per = setting.itemSettings || {}
+                autoItems = cachedItems.filter(function (item) {
+                    return ids.indexOf(item.id) >= 0 && per[item.id] === 'accept'
+                })
+            },
+            fail: function () {
+                if (seq === autoSeq) autoItems = []
+            }
+        })
+    } catch (e) {
+        autoItems = []
+    }
+}
+
+// 页面拿到 notify_config 后调用：既生成模板列表，也刷新「总是保持」状态。
+function setConfig(config) {
+    cachedItems = templates(config)
+    refreshAuto()
+    return cachedItems
+}
+
 // 记一次「弹过了」。**必须在真正弹给用户看的时候调**，
 // 不能提前调 —— 否则弹层因为别的原因没显示出来，次数也白白扣掉了。
 function markPrompted() {
@@ -103,6 +145,7 @@ function requestRemind(items) {
     if (!items || !items.length) return Promise.resolve({ state: 'noconfig', msg: '暂时没有可订阅的提醒' })
     if (!wx.requestSubscribeMessage) return Promise.resolve({ state: 'unsupported', msg: '请升级微信后再订阅' })
 
+    if (!cachedItems.length) cachedItems = items.slice()
     busy = true
     // Promise 构造函数同步执行。不要在这里等网络请求，否则微信会判定手势已失效。
     return new Promise(function (resolve) {
@@ -149,13 +192,45 @@ function requestRemind(items) {
         }
     }).then(function (result) {
         busy = false
+        // 用户在本次弹窗里可能勾选了「总是保持以上选择」，刷新后供后续
+        // 用户点击操作静默续订使用。
+        refreshAuto()
         return result
     })
 }
 
+// 必须在用户点击的同步调用栈里调用（例如点击菜单、请假按钮、提交表单）。
+// 仅在微信已记录「总是保持以上选择」(accept) 的模板上发起，此时不会弹窗；
+// 未设置过总是同意的用户不会在这里被自动弹框。
+function silentRenew() {
+    if (busy || !autoItems.length || typeof wx.requestSubscribeMessage !== 'function') return false
+    var list = autoItems.slice()
+    busy = true
+    try {
+        wx.requestSubscribeMessage({
+            tmplIds: list.map(function (item) { return item.id }),
+            success: function (res) {
+                var accepted = list.filter(function (item) { return res && res[item.id] === 'accept' })
+                if (accepted.length) setLocalState('accept')
+                // 静默续订失败（额度已满/模板不可用/用户关闭总开关）不打扰用户，
+                // 只刷新设置，后续仍可通过页面按钮主动订阅。
+                refreshAuto()
+            },
+            fail: function () { refreshAuto() },
+            complete: function () { busy = false }
+        })
+        return true
+    } catch (e) {
+        busy = false
+        return false
+    }
+}
+
 module.exports = {
     templates: templates,
+    setConfig: setConfig,
     requestRemind: requestRemind,
+    silentRenew: silentRenew,
     shouldPrompt: shouldPrompt,
     markPrompted: markPrompted,
     mutePrompt: mutePrompt

@@ -117,11 +117,13 @@ Page({
         this.fetchBanner()
         this.fetchCourses()
         this.fetchDaily(true)
-        this.initSubscribe()
     },
 
     onShow() {
         track('page_view', { page_id: 'index' })
+        // 登录可能在「我的」或登录页完成后再切回首页；仅放在 onLoad 会错过
+        // 登录后的首次提醒。shouldPrompt / _subChecking 会防重复弹窗。
+        this.initSubscribe()
     },
 
     // 页面卸载：断开所有曝光观察器。
@@ -205,9 +207,9 @@ Page({
         var reportMode = mode || 'fallback'
         var begin = startIndex || 0
 
-        // 小程序的 IntersectionObserver 只能按选择器批量观察页面节点，
-        // 没法直接观察 JS 对象。所以先算出「这次新加进来的 id」，
-        // 再用 id 拼选择器去观察对应的卡片节点。
+        // 小程序的 IntersectionObserver 只能按选择器观察页面节点（一个 observer
+        // 只 observe 一个目标），没法直接观察 JS 对象。所以先算出「这次新加进来的
+        // id」，再为每个 id 单独建一个 observer 去观察对应卡片（见 startObserve）。
         var ids = (list || []).slice(begin).map(function (d, i) {
             return { id: String(d.id), pos: begin + i, item: d }
         })
@@ -247,36 +249,47 @@ Page({
         // wx.nextTick 保证在下一帧渲染完成后执行；老基础库没有它就用
         // 小延迟兜底。
         var startObserve = function () {
-            var observer = wx.createIntersectionObserver(that, {
-                // 阈值 0：只要卡片露出一像素就算看见。
-                // 设成 0.5 的话，长文本卡片要滑到屏幕中间才计曝光，
-                // 而家长快速划过时可能只看清标题 —— 那也是「确实看到了」。
-                thresholds: [0]
-            })
-            observer.relativeToViewport({ bottom: 0 })
+            that._exposeObservers = that._exposeObservers || []
 
-            var remain = pending.length
-            var done = function () {
-                remain -= 1
-                if (remain <= 0) {
-                    // 全部报完才断开。**不能用固定时长强制断开** ——
-                    // 家长慢慢滑的时候，第 6 张卡可能十几秒后才进屏幕，
-                    // 3 秒就断等于漏报。断开是为了省资源，不是赶时间。
-                    try { observer.disconnect() } catch (e) { }
-                }
-            }
-
+            // **一张卡一个 observer**（2026-12-28 修）。
+            //
+            // 原来是一个 observer 在 pending.forEach 里反复 observe(...)：
+            //   observeAll 默认 false 时，**一个 IntersectionObserver 实例只能
+            //   observe 一次**，第二次直接抛
+            //   「"observe" call can be only called once in IntersectionObserver」。
+            // 后果不是「只少报几张」：异常把 forEach 打断，后面的卡片连观察都没
+            // 挂上 —— 首屏 6 条时第 2 条起就全军覆没，曝光埋点等于只报 1 条。
+            //
+            // 官方给的另一条路是 createIntersectionObserver(page, { observeAll: true })
+            // 再 observe('.daily-card') 一次选中全部节点，回调里从 res.dataset 认卡；
+            // 但那样回调会收到**整页所有卡**的相交变化（包括已经报过的），
+            // 而且「某张卡报完就断开它自己」这个语义也没了。一张一个最直白。
             pending.forEach(function (x) {
+                var observer = wx.createIntersectionObserver(that, {
+                    // 阈值 0：只要卡片露出一像素就算看见。
+                    // 设成 0.5 的话，长文本卡片要滑到屏幕中间才计曝光，
+                    // 而家长快速划过时可能只看清标题 —— 那也是「确实看到了」。
+                    thresholds: [0]
+                })
+                observer.relativeToViewport({ bottom: 0 })
+
                 observer.observe('.daily-card-' + x.id, function (res) {
                     if (that._exposedIds[x.id]) return
                     if (res.intersectionRatio <= 0) return
+                    // 这张卡报了才断开，其余卡各自的 observer 不受影响。
+                    // **不能用固定时长强制断开** —— 家长慢慢滑的时候，第 6 张卡
+                    // 可能十几秒后才进屏幕，3 秒就断等于漏报。
+                    // 断开是为了省资源，不是赶时间。
+                    try { observer.disconnect() } catch (e) { }
+                    // 断开了就从账上划掉：一张卡一个 observer 后，不划掉的话
+                    // 数组随翻页只增不减，长列表会堆到几百个。
+                    var at = that._exposeObservers.indexOf(observer)
+                    if (at >= 0) that._exposeObservers.splice(at, 1)
                     report(x)
-                    done()
                 })
-            })
 
-            that._exposeObservers = that._exposeObservers || []
-            that._exposeObservers.push(observer)
+                that._exposeObservers.push(observer)
+            })
         }
 
         if (wx.nextTick) {
@@ -407,15 +420,18 @@ Page({
     initSubscribe() {
         var that = this
 
-        // 先问本地「该不该弹」，不该弹就完全不请求接口，
-        // 省一次网络请求也避免无事发生
         var user = getApp().globalData.userInfo
-        if (!user || !user.childCount || !subscribe.shouldPrompt()) return
+        if (!user || !user.childCount || this._subChecking) return
+        this._subChecking = true
 
         request({ url: api.notify_config, showLoading: false, showError: false })
             .then(function (res) {
-                var reminders = subscribe.templates(res)
+                that._subChecking = false
+                // 即使不弹首页提醒，也要缓存模板并刷新「总是保持」设置，
+                // 供后续点击操作静默续订（首次弹过之后的长期方案）。
+                var reminders = subscribe.setConfig(res)
                 if (!reminders.length || getApp().globalData.userInfo !== user) return
+                if (!subscribe.shouldPrompt()) return
                 that.setData({ reminders: reminders, subscribeVisible: true })
                 // 记一次「弹过了」—— 放在这里（真的显示了）而不是发起请求前，
                 // 否则请求失败也算次数，白白耗掉 3 次机会。
@@ -424,6 +440,7 @@ Page({
             })
             .catch(function () {
                 // 拿不到配置就不弹。订阅是附加功能，不该在首页弹错误。
+                that._subChecking = false
             })
     },
 

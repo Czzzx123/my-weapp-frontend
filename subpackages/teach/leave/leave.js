@@ -16,6 +16,7 @@
 //    所以成功页明确说「老师那边看得到」「今天不会再提醒你」。
 import api from '../../../config/settings'
 import request from '../../../utils/request'
+import subscribe from '../../../utils/subscribe'
 import { track } from '../../../utils/track'
 
 // 快捷原因。不用问「是不是病假」这类分类 ——
@@ -85,6 +86,8 @@ Page({
             return
         }
 
+        // 提交请假是明确的用户点击；已总是同意的模板借机静默续一次额度。
+        subscribe.silentRenew()
         that.setData({ submitting: true })
         track('feedback_action', {
             type: 'leave_submit',

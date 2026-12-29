@@ -5,6 +5,7 @@
 // 把「周三」落成具体日期是本页的事（见 nextDateOf）。
 import api from '../../../config/settings'
 import request from '../../../utils/request'
+import subscribe from '../../../utils/subscribe'
 import { track } from '../../../utils/track'
 
 var WEEK = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
@@ -313,6 +314,8 @@ Page({
     // 请假页再算一次日期就有第二份真相，两处算法不一致时
     // 家长看到的日期和实际请假的日期就不是同一天，而且没人看得出来。
     onLeaveTap(e) {
+        // 必须在用户点击的同步调用栈里发起；仅在用户已设为总是同意时静默续订。
+        subscribe.silentRenew()
         var ds = e.currentTarget.dataset
         var sessionId = parseInt(ds.sessionId, 10) || 0
         var studentId = parseInt(ds.studentId, 10) || 0

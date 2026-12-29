@@ -68,6 +68,18 @@ App({
 
     // 小程序一启动--》本地存储中有登录数据，用户就是登录状态
     onLaunch(){
+      // 云开发与 Django 独立，正式版禁止连接测试环境。
+      var cloudEnv = require('./config/settings').cloudEnv
+      if (cloudEnv && wx.cloud && typeof wx.cloud.init === 'function') {
+        try {
+          if (wx.getAccountInfoSync().miniProgram.envVersion !== 'release') {
+            wx.cloud.init({ env: cloudEnv, traceUser: false })
+          }
+        } catch (err) {
+          console.warn('云开发初始化失败，继续使用 Django 接口', err)
+        }
+      }
+
       var info = wx.getStorageSync('userInfo')
       this.globalData.userInfo = info || null
       this.checkPrivacy()

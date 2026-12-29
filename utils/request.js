@@ -4,6 +4,17 @@
 
 var api = require('../config/settings')
 
+// 这些展示接口与登录身份无关。切换后端时，旧 token 会让公开内容也返回 401。
+// notify_config 依赖家长的微信绑定状态，仍需携带 token。
+function isPublicRead(url, method) {
+    if (method !== 'GET') return false
+    var path = url.split('?')[0]
+    if (path === api.banner || path === api.learning) return true
+    return [api.courses, api.notices].some(function (base) {
+        return path === base || (path.indexOf(base) === 0 && /^\d+\/$/.test(path.slice(base.length)))
+    })
+}
+
 // 统一错误对象：让调用方能区分"业务失败 / HTTP 错误 / 网络异常"
 // type 取值：business（后端返回非 100）| http（状态码非 200）| network（请求未到达）
 function buildError(type, data, statusCode, raw) {
@@ -31,7 +42,7 @@ function request(options) {
             method: method,
             data: data,
             timeout: 10000,
-            header: {
+            header: isPublicRead(url, method) ? {} : {
                 'token': wx.getStorageSync('token') || ''
             },
             success: function (res) {

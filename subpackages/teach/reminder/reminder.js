@@ -12,7 +12,7 @@ Component({
             request({ url: api.notify_config, showLoading: false, showError: false })
                 .then((config) => {
                     if (!this._active) return
-                    this._items = subscribe.templates(config)
+                    this._items = subscribe.setConfig(config)
                     this.setData({ title: this._items.map(item => item.label).join('、') })
                 })
                 .catch(() => {

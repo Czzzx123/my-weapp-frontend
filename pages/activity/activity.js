@@ -16,6 +16,7 @@
 // **后端没有新增接口**：schedule + hours 都是现成的。
 import api from '../../config/settings'
 import request from '../../utils/request'
+import subscribe from '../../utils/subscribe'
 import { track } from '../../utils/track'
 
 var WEEK = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
@@ -476,6 +477,7 @@ Page({
             class_id: next.class_id,
             day_label: next.day_label
         })
+        subscribe.silentRenew()
         wx.navigateTo({ url: '/subpackages/teach/schedule/schedule?from=card' })
     },
 
@@ -493,6 +495,9 @@ Page({
             status: hasPath ? 'online' : 'coming'
         })
         if (hasPath) {
+            // 用户此前勾选过「总是保持以上选择」时，借这次点击静默续一次额度；
+            // 未总是同意的用户这里不会自动弹订阅框。
+            subscribe.silentRenew()
             wx.navigateTo({ url: item.path })
         }
     }

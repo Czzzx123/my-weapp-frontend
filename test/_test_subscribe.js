@@ -140,3 +140,50 @@ test('首页只提示已关联的家长，单模板点击只订阅这一种', as
     assert.equal(toast, '已订阅上课提醒 1 条')
     assert.equal(home.data.subscribeVisible, false)
 })
+
+test('登录后切回首页仍会重新检查订阅提醒（onShow 触发）', async () => {
+    let requested = 0
+    const home = load('pages/index/index.js', async () => {
+        requested += 1
+        return config
+    }, { childCount: 1 })
+    home.onShow()
+    await flush()
+    assert.equal(requested, 1)
+    assert.equal(home.data.subscribeVisible, true)
+    assert.equal(home.data.reminders.length, 2)
+})
+
+test('总是同意后点击请假提交只静默续订已同意的模板；未总是同意不自动调用', async () => {
+    // 没有 always-accept 设置时不自动申请
+    wx.getSetting = opts => opts.success({ subscriptionsSetting: { mainSwitch: true, itemSettings: {} } })
+    subscribe.setConfig(config)
+    await flush()
+    assert.equal(subscribe.silentRenew(), false)
+    assert.equal(calls.length, 0)
+
+    // 用户只把签到通知设为「总是保持以上选择」，只静默续订这一个模板
+    wx.getSetting = opts => opts.success({
+        subscriptionsSetting: { mainSwitch: true, itemSettings: { arrival: 'accept', before: 'reject' } }
+    })
+    subscribe.setConfig(config)
+    await flush()
+    let submissions = 0
+    const page = load(teach + 'leave/leave.js', async () => { submissions += 1 })
+    page.setData({ sessionId: 1, lessonDate: '2027-01-09', studentId: 3 })
+    page.onSubmit()
+    assert.deepEqual(calls, [['arrival']])
+    assert.equal(submissions, 1)
+    answer.success({ arrival: 'accept' })
+    answer.complete()
+    await flush()
+
+    // 关键点击入口均接线；避免以后只改一处
+    for (const f of ['pages/activity/activity.js', teach + 'schedule/schedule.js', teach + 'leave/leave.js',
+        teach + 'hours/hours.js', teach + 'records/records.js']) {
+        assert.ok(read(f).includes('subscribe.silentRenew()'), f)
+    }
+    // 清理模块缓存，避免影响其它测试
+    subscribe.setConfig({ enabled: false })
+    await flush()
+})

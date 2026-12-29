@@ -8,6 +8,7 @@
 // 还要处理超额消课为负时进度条变成负宽度。
 import api from '../../../config/settings'
 import request from '../../../utils/request'
+import subscribe from '../../../utils/subscribe'
 import { track } from '../../../utils/track'
 
 // 课时紧张线：剩余不足 20% 就提醒。定 20% 而不是 10%，
@@ -173,6 +174,7 @@ Page({
 
     // 课时不够了：明确说清「找谁」，不要只说「请联系机构」
     onWarnTap(e) {
+        subscribe.silentRenew()
         var item = e.currentTarget.dataset.item || {}
         var content = item.is_over
             ? '「' + item.class_name + '」已超出 ' + Math.abs(item.remain) + ' ' + item.unit_label +
@@ -191,6 +193,7 @@ Page({
 
     // 去上课记录：带 student_id，进去只看这个孩子的明细
     gotoRecords(e) {
+        subscribe.silentRenew()
         var sid = e.currentTarget.dataset.sid
         track('menu_click', { item_id: 0, name: '上课记录', has_path: true, status: 'online' })
         wx.navigateTo({

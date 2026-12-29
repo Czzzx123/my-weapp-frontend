@@ -17,6 +17,7 @@
 //      WXML 里的 {{-item.delta}} 一元负号在部分基础库上静默失效。
 import api from '../../../config/settings'
 import request from '../../../utils/request'
+import subscribe from '../../../utils/subscribe'
 import { track } from '../../../utils/track'
 
 var WEEK_LABEL = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
@@ -202,6 +203,7 @@ Page({
 
     // 切换孩子。列表接口按 student_id 过滤，切回来时不传参数。
     onStudentTap(e) {
+        subscribe.silentRenew()
         var sid = String(e.currentTarget.dataset.sid || '')
         // 再点一次当前孩子 = 取消筛选，回到全部
         var next = sid === this.data.activeStudentId ? '' : sid
@@ -218,6 +220,7 @@ Page({
     // 折叠成空格（真机行为也不统一），挤成一整段很难读。
     // 改成用标点分隔的一句话，换不换行都读得通。
     onItemTap(e) {
+        subscribe.silentRenew()
         var item = e.currentTarget.dataset.item || {}
         var parts = []
 
@@ -252,6 +255,7 @@ Page({
     },
 
     gotoHours() {
+        subscribe.silentRenew()
         wx.navigateTo({ url: '/subpackages/teach/hours/hours?from=lesson_records' })
     },
 
